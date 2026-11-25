@@ -88,6 +88,14 @@ docs/                proje belgeleri
 | [06 Rapor taslağı](docs/06_rapor_taslagi.md) | Problem tanımı, ilgili çalışmalar, baseline sonuçları |
 | [07 Mimari ve kullanım](docs/07_mimari_ve_kullanim.md) | Modüller, ajan arayüzü, kayıt formatı, demo |
 
+## Sunum ve öneri belgeleri
+
+| Dosya | İçerik |
+|---|---|
+| [Amiral_Batti_Ajani_Proje_Onerisi.pdf](Amiral_Batti_Ajani_Proje_Onerisi.pdf) | Proje önerisi |
+| [Amiral_Batti_Agenti_Tek_Sayfa.pdf](Amiral_Batti_Agenti_Tek_Sayfa.pdf) | Tek sayfalık özet |
+| [Amiral_Batti_Ajani_Ara_Sunum_v2.pdf](Amiral_Batti_Ajani_Ara_Sunum_v2.pdf) | Ara sunum |
+
 ## Kaynaklar
 
 1. Stanford CS221 örnek projeleri: github.com/stanford-cs221/sample-projects
