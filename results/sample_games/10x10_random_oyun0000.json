@@ -1,0 +1,656 @@
+{
+  "format": "amiral-batti-kayit",
+  "version": 1,
+  "created_at": "2026-11-09T22:05:58+00:00",
+  "config": "10x10",
+  "board_size": 10,
+  "ship_lengths": [
+    5,
+    4,
+    3,
+    3,
+    2
+  ],
+  "ships": [
+    {
+      "start": "D3",
+      "length": 5,
+      "orientation": "V"
+    },
+    {
+      "start": "E8",
+      "length": 4,
+      "orientation": "H"
+    },
+    {
+      "start": "I7",
+      "length": 3,
+      "orientation": "V"
+    },
+    {
+      "start": "C7",
+      "length": 3,
+      "orientation": "V"
+    },
+    {
+      "start": "I4",
+      "length": 2,
+      "orientation": "H"
+    }
+  ],
+  "agent": "random",
+  "agent_seed": "2026:10x10:0:random",
+  "board_seed": "2026:10x10:0",
+  "num_shots": 98,
+  "shots": [
+    {
+      "cell": "C1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.001
+    },
+    {
+      "cell": "I3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0006
+    },
+    {
+      "cell": "H6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "B1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "J10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "F2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0004
+    },
+    {
+      "cell": "A7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I8",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "E9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "C9",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "F10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "C4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D7",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "J8",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "B7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "C2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D3",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "J4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "E10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "A4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "F5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "B4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "D4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "E7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A8",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "E4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "C3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "G3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "G4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "E1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "B3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "F1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "B10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "E3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "C8",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.001
+    },
+    {
+      "cell": "F8",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "E5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "A2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "J9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0007
+    },
+    {
+      "cell": "F4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0004
+    },
+    {
+      "cell": "B8",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "F7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "C5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "F6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "G5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "J1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "A10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "F9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "B6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "G1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "E8",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "B5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "B9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.001
+    },
+    {
+      "cell": "J5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "C10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "C6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D8",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "E6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "G8",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "G7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "J7",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "F3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I4",
+      "result": "sunk",
+      "sunk": {
+        "start": "I4",
+        "length": 2,
+        "orientation": "H"
+      },
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0007
+    },
+    {
+      "cell": "G6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "E2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "J6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D5",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "G10",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "I5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "G9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "B2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0008
+    },
+    {
+      "cell": "C7",
+      "result": "sunk",
+      "sunk": {
+        "start": "C7",
+        "length": 3,
+        "orientation": "V"
+      },
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "H1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "D9",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "J2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0008
+    },
+    {
+      "cell": "D6",
+      "result": "sunk",
+      "sunk": {
+        "start": "D3",
+        "length": 5,
+        "orientation": "V"
+      },
+      "time_ms": 0.0003
+    },
+    {
+      "cell": "I9",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0005
+    },
+    {
+      "cell": "J3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0002
+    },
+    {
+      "cell": "H8",
+      "result": "sunk",
+      "sunk": {
+        "start": "E8",
+        "length": 4,
+        "orientation": "H"
+      },
+      "time_ms": 0.0004
+    },
+    {
+      "cell": "I7",
+      "result": "sunk",
+      "sunk": {
+        "start": "I7",
+        "length": 3,
+        "orientation": "V"
+      },
+      "time_ms": 0.0004
+    }
+  ],
+  "metadata": {}
+}

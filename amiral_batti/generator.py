@@ -1,0 +1,84 @@
+"""Kurallara uygun rastgele tahta üretimi (sabit tohumla tekrarlanabilir).
+
+Yöntem: **reddetmeli örnekleme (rejection sampling).** Her gemi için tahtaya
+sığan bütün konumlardan biri eşit olasılıkla seçilir; gemiler çakışırsa tahta
+reddedilip baştan denenir. Böylece kurallara uygun *bütün* filo yerleşimleri
+eşit olasılıkla üretilir (düzgün dağılım). Bu önemlidir, çünkü olasılıksal ajan
+da her geçerli yerleşimi eşit olası kabul eder; tahta üretimi bu varsayımla
+tutarlı olmalıdır. (Gemileri sırayla "boş yere" koymak ise büyük gemileri kenara
+iten, düzgün olmayan bir dağılım verir.)
+
+Tekrarlanabilirlik: ``board_seed(taban_tohum, yapılandırma, i)`` her tahta için
+``"2026:10x10:17"`` gibi bir metin tohumu üretir. Python'un ``random.Random``
+sınıfı metin tohumlarını platformdan bağımsız biçimde işler; bu yüzden aynı
+tohum her bilgisayarda aynı tahtayı verir.
+"""
+
+from __future__ import annotations
+
+import random
+
+from .board import Board, Cell, Placement, all_placements
+from .config import GameConfig
+
+DEFAULT_BASE_SEED = 2026
+
+
+def board_seed(base_seed: int, config: GameConfig, index: int) -> str:
+    """``index``. tahtanın tohumu, örn. ``'2026:6x6:0'``."""
+    return f"{base_seed}:{config.name}:{index}"
+
+
+def random_placements(size: int, ship_lengths, rng: random.Random,
+                      max_attempts: int = 100_000) -> list[Placement]:
+    """Çakışmayan, düzgün dağılımlı rastgele bir filo yerleşimi döndürür."""
+    lengths = sorted(ship_lengths, reverse=True)
+    options = [all_placements(size, length) for length in lengths]
+    for _ in range(max_attempts):
+        used: set[Cell] = set()
+        chosen: list[Placement] = []
+        for choices in options:
+            placement = rng.choice(choices)
+            cells = placement.cells
+            if not used.isdisjoint(cells):
+                break
+            used.update(cells)
+            chosen.append(placement)
+        else:
+            return chosen
+    raise RuntimeError("Gemiler tahtaya yerleştirilemedi (tahta çok küçük olabilir).")
+
+
+def generate_board(config: GameConfig, seed: int | str | None = None,
+                   rng: random.Random | None = None) -> Board:
+    """Tek bir rastgele tahta üretir. ``seed`` ya da ``rng`` verilebilir."""
+    if rng is None:
+        rng = random.Random(seed)
+    return Board(config.size, random_placements(config.size, config.ship_lengths, rng))
+
+
+def generate_boards(config: GameConfig, count: int, base_seed: int = DEFAULT_BASE_SEED,
+                    start: int = 0) -> list[tuple[str, Board]]:
+    """``count`` adet ``(tohum, tahta)`` çifti üretir. Aynı tohum -> aynı tahtalar."""
+    boards = []
+    for index in range(start, start + count):
+        seed = board_seed(base_seed, config, index)
+        boards.append((seed, generate_board(config, seed=seed)))
+    return boards
+
+
+def acceptance_rate(size: int, ship_lengths, samples: int = 200_000, seed: int = 0) -> float:
+    """Bağımsız seçilen gemi konumlarının çakışmama oranı (yerleşim sayısı tahmini için)."""
+    rng = random.Random(seed)
+    options = [all_placements(size, length) for length in sorted(ship_lengths, reverse=True)]
+    accepted = 0
+    for _ in range(samples):
+        used: set[Cell] = set()
+        for choices in options:
+            cells = rng.choice(choices).cells
+            if not used.isdisjoint(cells):
+                break
+            used.update(cells)
+        else:
+            accepted += 1
+    return accepted / samples

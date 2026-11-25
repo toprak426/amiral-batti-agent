@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amiral-batti"
+version = "0.3.0"
+description = "Amiral Battı: Olasılıksal Gemi Bulma Ajanı (Yapay Zekâ dersi projesi, Grup 2)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Emir Mutlu" },
+    { name = "Toprak Gürsoy" },
+    { name = "Furkan Aydın" },
+    { name = "Recep Eray Genç" },
+    { name = "Bertug Has" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+plots = ["matplotlib>=3.8"]
+app = ["streamlit>=1.35"]
+
+[tool.setuptools.packages.find]
+include = ["amiral_batti*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

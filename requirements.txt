@@ -1,0 +1,5 @@
+# Çekirdek kod (amiral_batti paketi) yalnızca Python standart kütüphanesini kullanır.
+# Aşağıdakiler testler, grafikler ve demo arayüzü içindir.
+pytest>=8
+matplotlib>=3.8
+streamlit>=1.35

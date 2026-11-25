@@ -1,0 +1,38 @@
+"""Ajanlar ve isimden ajan üretme yardımcıları."""
+
+from __future__ import annotations
+
+from typing import Callable
+
+from .base import Agent
+from .hunt_target import HuntTargetAgent
+from .random_agent import RandomAgent
+
+AGENT_FACTORIES: dict[str, Callable[..., Agent]] = {
+    "random": lambda seed=None: RandomAgent(seed),
+    "hunt_target": lambda seed=None: HuntTargetAgent(seed),
+    "hunt_target_parity": lambda seed=None: HuntTargetAgent(seed, parity=True),
+    "hunt_target_plus": lambda seed=None: HuntTargetAgent(
+        seed, parity=True, use_sunk_info=True, name="hunt_target_plus"),
+}
+
+AGENT_DESCRIPTIONS: dict[str, str] = {
+    "random": "Rastgele ajan (alt sınır)",
+    "hunt_target": "Hunt-target (klasik, DataGenetics)",
+    "hunt_target_parity": "Hunt-target + dama deseni (klasik)",
+    "hunt_target_plus": "Hunt-target + dama deseni + batan gemi bilgisi",
+}
+
+BASELINE_AGENTS = ("random", "hunt_target", "hunt_target_parity", "hunt_target_plus")
+
+
+def make_agent(name: str, seed: int | str | None = None) -> Agent:
+    try:
+        factory = AGENT_FACTORIES[name]
+    except KeyError:
+        raise ValueError(f"Bilinmeyen ajan: {name!r}. Seçenekler: {', '.join(AGENT_FACTORIES)}") from None
+    return factory(seed)
+
+
+__all__ = ["Agent", "RandomAgent", "HuntTargetAgent", "AGENT_FACTORIES",
+           "AGENT_DESCRIPTIONS", "BASELINE_AGENTS", "make_agent"]

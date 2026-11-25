@@ -1,0 +1,6 @@
+[theme]
+# Sınıfta projeksiyonda okunaklı olması için açık tema.
+base = "light"
+
+[browser]
+gatherUsageStats = false
