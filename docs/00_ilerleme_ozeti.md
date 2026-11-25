@@ -13,7 +13,7 @@ her görevi, onu karşılayan dosyalarla eşleştirir; sunumda her üye kendi sa
 | **Toprak Gürsoy** | ✅ Python ortamı (venv, `requirements.txt`, `pyproject.toml`); tahta, gemi yerleştirme, atış, ıskalama/isabet/battı kuralları → `amiral_batti/board.py`, `config.py` | ✅ Ortak ajan yapısı ve oyun döngüsü; kurallar testlerle doğrulandı → `agents/base.py`, `game.py`, `observation.py`, `tests/test_board.py`, `tests/test_game.py` | ✅ Oyun kaydı (JSON) ve tekrar oynatma; Streamlit demo iskeleti → `recording.py`, `cli.py`, `app/streamlit_app.py` |
 | **Furkan Aydın** | ✅ DataGenetics olasılık yoğunluğu ve Monte Carlo incelendi; ajanın çalışma notu → `docs/04_olasilik_yontemi.md` §1 | ✅ Hücre olasılığının hesabı tasarlandı; küçük tahtalarda 7 örnek elle hesaplandı → `docs/04` §2–3 | ✅ Geçerli yerleşimlerden hücre olasılığı hesaplayan fonksiyon; elle hesaplanan örneklerle doğrulandı → `amiral_batti/probability.py`, `tests/test_probability.py` |
 | **Recep Eray Genç** | ✅ Kurallara uygun, düzgün dağılımlı rastgele tahta üretimi (6×6, 8×8, 10×10 ve gemi setleri), sabit tohum → `amiral_batti/generator.py`, `tests/test_generator.py` | ✅ Rastgele ve hunt-target ajanları; her biri her tahtada 200'er oyunda test edildi → `agents/random_agent.py`, `agents/hunt_target.py`, `tests/test_agents.py` | ✅ Baseline'lar 3 tahtada 1.000'er oyunda çalıştırıldı; ortalama/medyan tabloya geçirildi → `experiments/run_baselines.py`, `results/baseline_summary.md` |
-| **Bertuğ Has** | ✅ Stanford Go ve Trip Planner + DataGenetics özetlendi; PEAS ve ortam özellikleri yazıldı → `docs/01_ilgili_calismalar.md`, `docs/02_peas_ve_ortam.md` · ⏳ GitHub deposu (son adım, aşağıda) | ✅ Aynı tahtalarda 1.000 oyun çalıştırıp atış ve süreyi kaydeden deney betiği; metrikler kesinleşti → `amiral_batti/experiment.py`, `docs/05_degerlendirme_metrikleri.md` | ✅ Raporun problem tanımı ve ilgili çalışmalar bölümleri; baseline grafikleri → `docs/06_rapor_taslagi.md`, `experiments/plot_baselines.py`, `results/figures/` |
+| **Bertuğ Has** | ✅ Stanford Go ve Trip Planner + DataGenetics özetlendi; PEAS ve ortam özellikleri yazıldı → `docs/01_ilgili_calismalar.md`, `docs/02_peas_ve_ortam.md` · ✅ GitHub deposu → github.com/toprak426/amiral-batti-agent | ✅ Aynı tahtalarda 1.000 oyun çalıştırıp atış ve süreyi kaydeden deney betiği; metrikler kesinleşti → `amiral_batti/experiment.py`, `docs/05_degerlendirme_metrikleri.md` | ✅ Raporun problem tanımı ve ilgili çalışmalar bölümleri; baseline grafikleri → `docs/06_rapor_taslagi.md`, `experiments/plot_baselines.py`, `results/figures/` |
 
 Proje önerisindeki çalışma planına göre: **6. hafta ✅, 7. hafta ✅, 8. hafta ✅** (CSP modeli ve
 6×6'da bütün yerleşimlerin hesaplanması), **9. hafta yarısı ✅** (olasılık fonksiyonu hazır;
@@ -86,16 +86,12 @@ python -m pytest
 - **Varsayımlar:** gemiler değebilir; gemi batınca hücreleri bildirilir; rakip rastgele yerleştirir
   (`docs/02`). Sunumda bir cümleyle belirtilmesi önerilir.
 
-## 6. GitHub'a yükleme
+## 6. GitHub deposu
 
-GitHub'da boş bir depo açın (README eklemeden), sonra proje klasöründe:
+Proje https://github.com/toprak426/amiral-batti-agent adresinde. Klonlamak için:
 
 ```bash
-git init -b main
-git add .
-git commit -m "İlk 3 haftanın çalışmaları: oyun ortamı, baseline ajanlar, CSP çözücü, olasılık fonksiyonu"
-git remote add origin https://github.com/<kullanici>/<depo>.git
-git push -u origin main
+git clone https://github.com/toprak426/amiral-batti-agent.git
 ```
 
 `.gitignore` sanal ortamı (`.venv/`) ve önbellek dosyalarını dışarıda bırakır.
