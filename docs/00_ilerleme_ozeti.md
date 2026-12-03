@@ -16,8 +16,22 @@ her görevi, onu karşılayan dosyalarla eşleştirir; sunumda her üye kendi sa
 | **Bertuğ Has** | ✅ Stanford Go ve Trip Planner + DataGenetics özetlendi; PEAS ve ortam özellikleri yazıldı → `docs/01_ilgili_calismalar.md`, `docs/02_peas_ve_ortam.md` · ✅ GitHub deposu → github.com/toprak426/amiral-batti-agent | ✅ Aynı tahtalarda 1.000 oyun çalıştırıp atış ve süreyi kaydeden deney betiği; metrikler kesinleşti → `amiral_batti/experiment.py`, `docs/05_degerlendirme_metrikleri.md` | ✅ Raporun problem tanımı ve ilgili çalışmalar bölümleri; baseline grafikleri → `docs/06_rapor_taslagi.md`, `experiments/plot_baselines.py`, `results/figures/` |
 
 Proje önerisindeki çalışma planına göre: **6. hafta ✅, 7. hafta ✅, 8. hafta ✅** (CSP modeli ve
-6×6'da bütün yerleşimlerin hesaplanması), **9. hafta yarısı ✅** (olasılık fonksiyonu hazır;
-olasılıksal ajan sıradaki iş).
+6×6'da bütün yerleşimlerin hesaplanması), **9. hafta ✅** (olasılıksal ajan, aşağıdaki §1.1).
+Sıradaki iş 10. hafta: Monte Carlo örnekleme ve oracle ajanı.
+
+### 1.1 9. hafta: olasılıksal ajan
+
+Öneri: *"Her hücre için gemi olasılığı hesaplayan olasılıksal ajan geliştirilecek, ajan en olası
+hücreye atış yapacak."*
+
+| İş | Durum | Dosyalar |
+|---|---|---|
+| `ProbabilisticAgent`: her turda CSP → bütün tutarlı yerleşimler → hücre olasılığı → en olası hücreye ateş; boş tahta haritası önbellekte | ✅ | `amiral_batti/agents/probabilistic.py` |
+| Büyük tahtada geçici koruma: yerleşim sayısı çok büyükse o turda DataGenetics tarzı yaklaşık yöntem (10. haftada yerini Monte Carlo alacak) | ✅ | aynı dosya, `docs/04` §5 |
+| Ajan kaydı; CLI ve Streamlit demosunda seçilebilir; demoda yöntem/yerleşim sayısı ve 8×8/10×10 haritası | ✅ | `agents/__init__.py`, `cli.py`, `app/streamlit_app.py` |
+| Testler (her atış en olası hücre, isabet → komşu, öneri örneği, önbellek, tekrarlanabilirlik, büyük tahta, baseline'dan iyi) | ✅ | `tests/test_probabilistic.py` |
+| 6×6'da 1.000 oyun, baseline'larla aynı tahtalarda; tablo, ikili karşılaştırmalar, grafik | ✅ | `experiments/run_probabilistic.py`, `experiments/plot_probabilistic.py`, `results/probabilistic_6x6_summary.md`, `results/figures/olasiliksal_6x6.png` |
+| Belgeler: yöntem ve sonuç | ✅ | `docs/04` §5, `docs/06` §4, `docs/05`, `docs/07`, `README.md` |
 
 ## 2. Öne çıkan sonuçlar (sunum için)
 
@@ -33,7 +47,11 @@ olasılıksal ajan sıradaki iş).
    "büyük tahtada tam arama imkânsız" sonucunun bizdeki karşılığı.
 5. **Öneri örneği çalışıyor:** D4 isabet, C4 ve D3 ıskalama → 4.266 yerleşim, E4 = D5 = 0,575;
    F4 de ıskalama olunca D5 = 0,70 > E4 = 0,45 (`results/figures/olasilik_haritalari_6x6.png`).
-6. **Kalite:** 147 otomatik test; CSP çözücü kaba kuvvet sayımıyla birebir aynı sonucu veriyor.
+6. **Kalite:** 159 otomatik test; CSP çözücü kaba kuvvet sayımıyla birebir aynı sonucu veriyor.
+7. **Olasılıksal ajan (9. hafta), 6×6, aynı 1.000 tahta:** ortalama **18,03** atış (medyan 18, en kötü
+   27). En güçlü baseline 20,22'de kalıyor; fark 2,19 atış (%10,8). Aynı tahtada oyunların %63,6'sında
+   daha iyi, %29,8'inde daha kötü. Bedeli karar süresi: atış başına ~9 ms
+   (`results/probabilistic_6x6_summary.md`, `results/figures/olasiliksal_6x6.png`).
 
 ## 3. Sunum akışı önerisi (~10–12 dk)
 
@@ -58,11 +76,13 @@ streamlit run app/streamlit_app.py
 ```
 
 Arayüzde: 6×6 + Hunt-target seç → "10 atış" → soldan "CSP olasılık haritası"nı aç →
-"Gemileri göster" ile gerçek yerleşimi göster. Yedek (internet/arayüz sorunu olursa) terminal demosu:
+"Gemileri göster" ile gerçek yerleşimi göster. Ardından ajanı "Olasılıksal ajan" yapıp "Yeni oyun":
+ajan her adımda haritadaki en olası hücreye ateş eder; "Ajan modu" satırı yerleşim sayısını gösterir. Yedek (internet/arayüz sorunu olursa) terminal demosu:
 
 ```bash
 python -m amiral_batti csp --config 6x6 --hit D4 --miss C4 D3 F4
 python -m amiral_batti play --config 10x10 --agent hunt_target_plus --board-seed 3 --steps
+python -m amiral_batti play --config 6x6 --agent probabilistic --board-seed 3 --steps
 python -m pytest
 ```
 
@@ -70,10 +90,10 @@ python -m pytest
 
 | Hafta | İş |
 |---|---|
-| 9 | `ProbabilisticAgent`: CSP + olasılık fonksiyonu, en olası hücreye ateş (6×6 tam sayım) |
+| 9 ✅ | `ProbabilisticAgent`: CSP + olasılık fonksiyonu, en olası hücreye ateş (6×6 tam sayım) |
 | 10 | 8×8 / 10×10 için Monte Carlo örnekleme (düzgün örnekleme yöntemi seçimi); oracle ajanı |
 | 11 | Bütün ajanlar 3 tahtada 1.000'er oyun; atış sayısı, süre, kazanma oranı, oracle'a uzaklık |
-| 12 | Sonuç grafikleri, hata analizi; demoya olasılıksal ajan ve iki ajanı yarıştırma |
+| 12 | Sonuç grafikleri, hata analizi; demoda iki ajanı yarıştırma (olasılıksal ajan demoda hazır) |
 | 13–14 | Final raporu, sunum, canlı demo |
 
 ## 5. Dikkat edilecek notlar

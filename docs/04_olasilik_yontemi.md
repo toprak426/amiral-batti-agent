@@ -192,8 +192,56 @@ hücresi > 0; boş tahtada simetri; tutarsız gözlemde anlamlı hata.
 **Performans:** 6×6 boş tahtada 56.824 yerleşimden harita ~0,2 sn; oyun ilerledikçe yerleşim
 sayısı hızla düşer (ör. 10 atış sonra birkaç yüz) ve hesap milisaniyelere iner.
 
-## 5. Sonraki adımlar
+## 5. Olasılıksal ajan (9. hafta)
 
-- **9. hafta:** `ProbabilisticAgent` — yukarıdaki notun (§1.3) doğrudan uygulaması; 6×6'da tam sayımla.
-- **10. hafta:** 8×8 / 10×10 için Monte Carlo örneklerle aynı `cell_probabilities` fonksiyonu;
-  6×6'da tam sonuçla karşılaştırarak örnek sayısının doğruluk ve hıza etkisi.
+Kod: `amiral_batti/agents/probabilistic.py` (`ProbabilisticAgent`, kayıtlı adı `probabilistic`) ·
+Testler: `tests/test_probabilistic.py` · Deney: `experiments/run_probabilistic.py`
+
+§1.3'teki notun doğrudan uygulamasıdır. Her turda:
+
+1. `BattleshipCSP.from_observation(gozlem)` ile CSP kurulur.
+2. Geri izlemeli çözücü bütün tutarlı yerleşimleri üretir, `cell_probabilities` ile aynı biçimde
+   sayılır (çözümler bellekte tutulmaz).
+3. Ateş edilmemiş hücreler arasında P'si en yüksek olana ateş edilir. Eşitlikte ajanın tohumlu
+   rastgele sayı üreteciyle seçilir; aynı tahta + aynı tohum her zaman aynı oyunu verir.
+
+Hunt ve target modları ayrıca yazılmamıştır. İsabet yokken olasılık tahtanın ortasında yoğunlaşır
+(boş 6×6'da en olası hücreler ortadaki dört hücredir). İsabet gelince K5 kısıtı yüzünden isabetin
+komşuları öne çıkar. Gemi battığında K4 o hücreleri kapatır; batan geminin çevresine boşuna ateş edilmez.
+
+**Önbellek.** Boş tahta haritası her oyunda aynıdır. Tahta ve filo başına bir kez hesaplanır
+(6×6'da 56.824 yerleşim). Böylece 1.000 oyunluk deneyde ilk atış her seferinde yeniden hesaplanmaz.
+
+**Büyük tahtalar için koruma (geçici).** 8×8 (≈ 20 milyon) ve 10×10 (≈ 15 milyar) tahtalarda
+oyunun başında tam sayım yapılamaz. Ajan iki eşik kullanır:
+
+| Eşik | Varsayılan | Anlamı |
+|---|---:|---|
+| `max_search_space` | 50.000.000 | Alanların çarpımı bunu aşarsa tam sayım hiç denenmez |
+| `max_solutions` | 200.000 | Sayım sırasında bu kadar çözüm aşılınca sayım kesilir |
+
+Bu durumda o turda **yaklaşık yöntem** kullanılır. Bu, §1.1'deki DataGenetics olasılık
+yoğunluğudur: her batmamış gemi için uygun konumlar bağımsız sayılır. Aktif isabet varsa yalnızca
+isabetten geçen konumlar sayılır; her isabet için ağırlık ×20 olur. Oyun ilerleyip yerleşim sayısı
+düştükçe ajan kendiliğinden tam sayıma geçer. Hangi turda hangi yöntemin kullanıldığı
+`method_counts` ve `mode` ile izlenir; demoda gösterilir. 6×6'da her tur tam sayımdır.
+10. haftada bu köprünün yerini düzgün Monte Carlo örnekleme alacaktır.
+
+**Sonuç (6×6, aynı 1.000 tahta, `results/probabilistic_6x6_summary.md`):**
+
+| Ajan | Ortalama atış | Medyan | %90 | Maks | ms/atış |
+|---|---:|---:|---:|---:|---:|
+| Rastgele | 32,26 | 33 | 36 | 36 | 0,0002 |
+| Hunt-target + dama + batan gemi (en güçlü baseline) | 20,22 | 21 | 25 | 29 | 0,0002 |
+| **Olasılıksal ajan** | **18,03** | **18** | **23** | **27** | 8,9 |
+
+Olasılıksal ajan en güçlü baseline'dan ortalamada **2,19 atış (%10,8)** daha az atış yapar.
+Aynı tahtada oyunların %63,6'sında daha iyi, %6,6'sında eşit, %29,8'inde daha kötüdür. Bunun
+bedeli karar süresidir: atış başına ~9 ms (baseline'lar ~0,0002 ms). Grafik:
+`results/figures/olasiliksal_6x6.png`.
+
+## 6. Sonraki adımlar
+
+- **10. hafta:** 8×8 / 10×10 için Monte Carlo örnekleme. Aynı `cell_probabilities` fonksiyonu
+  kullanılacak ve ajandaki yaklaşık yöntemin yerini alacak. 6×6'da tam sonuçla karşılaştırılarak
+  örnek sayısının doğruluk ve hıza etkisi ölçülecek. Ayrıca oracle (üst sınır) ajanı yazılacak.

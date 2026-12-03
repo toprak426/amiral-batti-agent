@@ -6,6 +6,7 @@ from typing import Callable
 
 from .base import Agent
 from .hunt_target import HuntTargetAgent
+from .probabilistic import ProbabilisticAgent
 from .random_agent import RandomAgent
 
 AGENT_FACTORIES: dict[str, Callable[..., Agent]] = {
@@ -14,6 +15,7 @@ AGENT_FACTORIES: dict[str, Callable[..., Agent]] = {
     "hunt_target_parity": lambda seed=None: HuntTargetAgent(seed, parity=True),
     "hunt_target_plus": lambda seed=None: HuntTargetAgent(
         seed, parity=True, use_sunk_info=True, name="hunt_target_plus"),
+    "probabilistic": lambda seed=None: ProbabilisticAgent(seed),
 }
 
 AGENT_DESCRIPTIONS: dict[str, str] = {
@@ -21,9 +23,12 @@ AGENT_DESCRIPTIONS: dict[str, str] = {
     "hunt_target": "Hunt-target (klasik, DataGenetics)",
     "hunt_target_parity": "Hunt-target + dama deseni (klasik)",
     "hunt_target_plus": "Hunt-target + dama deseni + batan gemi bilgisi",
+    "probabilistic": "Olasılıksal ajan (CSP + hücre olasılığı)",
 }
 
 BASELINE_AGENTS = ("random", "hunt_target", "hunt_target_parity", "hunt_target_plus")
+MAIN_AGENTS = ("probabilistic",)
+"""Projenin ana yöntemi; baseline'larla aynı tahtalarda karşılaştırılır."""
 
 
 def make_agent(name: str, seed: int | str | None = None) -> Agent:
@@ -34,5 +39,5 @@ def make_agent(name: str, seed: int | str | None = None) -> Agent:
     return factory(seed)
 
 
-__all__ = ["Agent", "RandomAgent", "HuntTargetAgent", "AGENT_FACTORIES",
-           "AGENT_DESCRIPTIONS", "BASELINE_AGENTS", "make_agent"]
+__all__ = ["Agent", "RandomAgent", "HuntTargetAgent", "ProbabilisticAgent", "AGENT_FACTORIES",
+           "AGENT_DESCRIPTIONS", "BASELINE_AGENTS", "MAIN_AGENTS", "make_agent"]

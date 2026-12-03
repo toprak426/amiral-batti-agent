@@ -28,7 +28,8 @@ amiral_batti/
 ├── agents/
 │   ├── base.py         Agent: reset / select_shot / update
 │   ├── random_agent.py RandomAgent
-│   └── hunt_target.py  HuntTargetAgent (klasik, parity, batan gemi bilgisi)
+│   ├── hunt_target.py  HuntTargetAgent (klasik, parity, batan gemi bilgisi)
+│   └── probabilistic.py ProbabilisticAgent: CSP + hücre olasılığı, en olası hücreye ateş
 ├── csp/
 │   ├── model.py        BattleshipCSP: değişkenler, alanlar, K1–K6
 │   └── solver.py       BacktrackingSolver: bütün çözümler / sayım
@@ -85,9 +86,10 @@ ve deney betiğinde kullanılabilir hâle getirir. Oyun döngüsü ajanın geçe
 | `test_board.py` | Koordinatlar, yerleşim sayıları, çakışma/sığma, ıskalama-isabet-battı, tekrar atış |
 | `test_generator.py` | Kurallara uygunluk, aynı tohum = aynı tahta, düzgün dağılım (istatistiksel) |
 | `test_game.py` | Oyun döngüsü, gözlem güncellemesi, geçersiz hamlelerin reddi, oyunun bitmesi |
-| `test_agents.py` | Her ajan her tahtada 200 oyun hatasız; hunt-target davranışı; tekrarlanabilirlik |
+| `test_agents.py` | Her baseline her tahtada 200 oyun hatasız; hunt-target davranışı; tekrarlanabilirlik |
 | `test_csp.py` | Çözücü = kaba kuvvet; gerçek yerleşim her zaman çözümlerde; simetri kırma |
 | `test_probability.py` | Elle hesaplanan örnekler; olasılık toplamı; özel durumlar |
+| `test_probabilistic.py` | Olasılıksal ajan: her atış en olası hücre; isabetten sonra komşu; önbellek; büyük tahtada yaklaşık yönteme geçiş; 6×6'da en güçlü baseline'dan iyi |
 | `test_recording.py` | JSON gidiş-dönüş, tekrar oynatma, bozuk kaydın yakalanması |
 | `test_experiment.py` | Tekrarlanabilir eşleştirilmiş deney, kazanma oranı, özetler |
 
@@ -121,7 +123,7 @@ python -m amiral_batti replay kayit.json --all              # bütün adımlar
 python -m amiral_batti replay results/sample_games/10x10_hunt_target_plus_oyun0000.json
 ```
 
-## 6. Streamlit demo arayüzü (iskelet)
+## 6. Streamlit demo arayüzü
 
 ```bash
 streamlit run app/streamlit_app.py
@@ -130,6 +132,8 @@ streamlit run app/streamlit_app.py
 - **Canlı oyun:** tahta boyutu, ajan ve tohum seçilir; "1 atış / 10 atış / Sonuna kadar" ile
   oynatılır. "Gemileri göster" gizli gemileri açar. **"CSP olasılık haritası"** (6×6) her adımda
   gözlemlerle tutarlı bütün yerleşimleri bulup hücre olasılıklarını ve en olası hücreyi gösterir.
-  Oyun bitince kayıt JSON olarak indirilebilir.
+  8×8 ve 10×10'da harita yalnızca olasılıksal ajanla açılır; ajanın kendi hesabı gösterilir
+  (tam sayım ya da yaklaşık). Olasılıksal ajan seçiliyken "Ajan modu" satırı son kararda
+  kullanılan yöntemi ve yerleşim sayısını gösterir. Oyun bitince kayıt JSON olarak indirilebilir.
 - **Kayıt izleme:** bir JSON kaydı yüklenir, kaydırıcıyla adım adım izlenir.
-- Sonraki haftalarda: olasılıksal ajan ve oracle seçenekleri, iki ajanı yan yana yarıştırma.
+- Sonraki haftalarda: oracle seçeneği, iki ajanı yan yana yarıştırma.

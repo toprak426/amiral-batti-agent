@@ -21,12 +21,14 @@ AGENT_COLORS = {
     "hunt_target": "#eb6834",
     "hunt_target_parity": "#1baf7a",
     "hunt_target_plus": "#eda100",
+    "probabilistic": "#7b4fd6",
 }
 AGENT_LABELS = {
     "random": "Rastgele",
     "hunt_target": "Hunt-target (klasik)",
     "hunt_target_parity": "Hunt-target + dama",
     "hunt_target_plus": "Hunt-target + dama + batan gemi",
+    "probabilistic": "Olasılıksal (CSP)",
 }
 
 # Sıralı (sequential) mavi rampa: açık = düşük olasılık, koyu = yüksek.

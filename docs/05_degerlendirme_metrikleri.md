@@ -29,7 +29,8 @@ yüzdesi; DataGenetics'in kullandığı gösterim).
 
 Yalnızca ajanın `select_shot` çağrısı ölçülür (`time.perf_counter`); ortamın atışı işlemesi dahil
 değildir. Raporlanacak: **atış başına ortalama ms** (toplam süre / toplam atış) ve oyun içindeki en
-uzun karar. Baseline ajanlarda ~0,0004 ms'dir; olasılıksal ajanda asıl maliyet burada görülecektir.
+uzun karar. Baseline ajanlarda ~0,0004 ms'dir. Olasılıksal ajanda 6×6'da atış başına ~9 ms'dir
+(`results/probabilistic_6x6_summary.md`); asıl maliyet burada görülür.
 
 ### M3 — Oracle'a uzaklık (kapatılan fark oranı)
 
@@ -99,5 +100,7 @@ sözlüğüne eklendiği anda aynı betikle, aynı tahtalarda ölçülebilir.
 | `results/baseline_games.csv` | Her oyun: tahta, oyun no, tahta tohumu, ajan, atış, toplam/ortalama/en uzun karar süresi |
 | `results/baseline_summary.csv` | (tahta, ajan) başına özet istatistikler |
 | `results/baseline_summary.md` | Sunum ve rapor için tablolar + ikili karşılaştırmalar |
+| `results/probabilistic_<tahta>_games.csv` | Olasılıksal ajan + baseline'lar, aynı tahtalarda her oyun (`run_probabilistic.py`) |
+| `results/probabilistic_<tahta>_summary.md` | Olasılıksal ajanın özet tablosu ve baseline'lara karşı ikili karşılaştırmaları |
 | `results/sample_games/*.json` | Tekrar izlenebilir oyun kayıtları |
 | `results/figures/*.png` | Grafikler |
