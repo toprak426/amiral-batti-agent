@@ -52,6 +52,9 @@ hücreye atış yapacak."*
    27). En güçlü baseline 20,22'de kalıyor; fark 2,19 atış (%10,8). Aynı tahtada oyunların %63,6'sında
    daha iyi, %29,8'inde daha kötü. Bedeli karar süresi: atış başına ~9 ms
    (`results/probabilistic_6x6_summary.md`, `results/figures/olasiliksal_6x6.png`).
+8. **Ön sonuç, 8×8 ve 10×10 (100'er oyun, oyunun başında geçici yaklaşık yöntemle):** olasılıksal ajan
+   8×8'de 30,3 (en güçlü baseline 35,3; %14,1 daha az), 10×10'da 45,8 (51,98; %11,9 daha az) atış.
+   Karar süresi atış başına ~170 ms (8×8) ve ~80 ms (10×10). Resmî sonuç Monte Carlo'dan sonra.
 
 ## 3. Sunum akışı önerisi (~10–12 dk)
 
