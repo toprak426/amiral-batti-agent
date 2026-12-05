@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from amiral_batti.agents import AGENT_DESCRIPTIONS, AGENT_FACTORIES, make_agent  # noqa: E402
+from amiral_batti.agents.probabilistic import APPROX, METHOD_LABELS, ProbabilisticAgent  # noqa: E402
 from amiral_batti.board import Board, ShotOutcome, cell_to_label  # noqa: E402
 from amiral_batti.config import CONFIGS, get_config  # noqa: E402
 from amiral_batti.game import GameSession  # noqa: E402
@@ -138,9 +139,10 @@ if st.sidebar.button("Yeni oyun", type="primary", use_container_width=True) or "
     new_game()
 
 show_ships = st.sidebar.checkbox("Gemileri göster", value=False)
-show_probs = st.sidebar.checkbox("CSP olasılık haritası (yalnızca 6x6)", value=False,
+show_probs = st.sidebar.checkbox("CSP olasılık haritası", value=False,
                                  help="Gözlemlerle tutarlı bütün yerleşimleri geri izlemeli CSP çözücüyle "
-                                      "bulur ve her hücrenin gemi olasılığını gösterir.")
+                                      "bulur ve her hücrenin gemi olasılığını gösterir. 8x8 ve 10x10'da "
+                                      "yalnızca olasılıksal ajanla açılır.")
 
 session: GameSession = st.session_state.game
 meta = st.session_state.game_meta
@@ -167,12 +169,19 @@ with tab_live:
     obs = session.observation
     last = obs.history[-1].cell if obs.history else None
     pmap = None
+    pmap_method = None
     if show_probs and not session.done:
         if obs.size <= 6:
             with st.spinner("CSP çözülüyor..."):
                 pmap = compute_pmap(obs)
+        elif isinstance(session.agent, ProbabilisticAgent):
+            # Büyük tahtada olasılıksal ajanın kendi hesabı: yerleşim sayısı küçükse tam sayım,
+            # değilse yaklaşık yöntem (bağımsız gemi yoğunluğu).
+            with st.spinner("Olasılık haritası hesaplanıyor..."):
+                pmap_method, pmap = session.agent.compute_map(obs.copy())
         else:
-            st.info("Tam sayım yalnızca 6x6 için açık. 8x8 ve 10x10 için Monte Carlo örnekleme sonraki haftalarda eklenecek.")
+            st.info("8x8 ve 10x10'da harita yalnızca olasılıksal ajanla gösterilir (tam sayım çok büyük). "
+                    "Monte Carlo örnekleme 10. haftada eklenecek.")
 
     left, right = st.columns([3, 2])
     with left:
@@ -180,8 +189,12 @@ with tab_live:
         legend()
         if pmap is not None:
             best = pmap.most_likely_cells(exclude=obs.shot_cells)
-            st.caption(f"Tutarlı yerleşim sayısı: **{pmap.total:,}** · en olası hücre: "
-                       f"**{', '.join(cell_to_label(c) for c in best)}** (P = {pmap.probability(best[0]):.3f})")
+            if pmap_method == APPROX:
+                st.caption(f"Yöntem: {METHOD_LABELS[APPROX]} — değerler göreli ağırlıktır · en olası hücre: "
+                           f"**{', '.join(cell_to_label(c) for c in best)}**")
+            else:
+                st.caption(f"Tutarlı yerleşim sayısı: **{pmap.total:,}** · en olası hücre: "
+                           f"**{', '.join(cell_to_label(c) for c in best)}** (P = {pmap.probability(best[0]):.3f})")
     with right:
         m1, m2, m3 = st.columns(3)
         m1.metric("Atış", session.shots)
@@ -231,8 +244,11 @@ with tab_about:
 
 Ajan, her atıştan sonra gözlemlerle (ıskalama, isabet, batan gemi) çelişmeyen bütün gemi
 yerleşimlerini kısıt tatmini (CSP) ile bulur ve her hücrenin gemi içerme olasılığını hesaplar.
-Bu demo şu an rastgele ve hunt-target baseline ajanlarını oynatır; 6x6 tahtada CSP olasılık
-haritasını gösterebilir. Olasılıksal ajan sonraki haftalarda eklenecektir.
+**Olasılıksal ajan** her turda bu haritayı hesaplar ve ateş edilmemiş hücreler arasında en olası
+olana ateş eder; hunt ve target modları ayrıca yazılmamıştır, haritadan kendiliğinden çıkar.
+6x6'da her tur tam sayımla karar verir (1.000 oyunda ortalama 18,0 atış; en güçlü baseline 20,2).
+8x8 ve 10x10'da tutarlı yerleşim çok fazlayken geçici olarak yaklaşık yönteme (bağımsız gemi
+yoğunluğu) düşer; 10. haftada bunun yerini Monte Carlo örnekleme alacaktır.
 
 | Tahta | Gemiler |
 |---|---|

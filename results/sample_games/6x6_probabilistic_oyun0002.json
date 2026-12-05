@@ -1,0 +1,132 @@
+{
+  "format": "amiral-batti-kayit",
+  "version": 1,
+  "created_at": "2026-12-03T19:48:43+00:00",
+  "config": "6x6",
+  "board_size": 6,
+  "ship_lengths": [
+    3,
+    2,
+    2
+  ],
+  "ships": [
+    {
+      "start": "A4",
+      "length": 3,
+      "orientation": "H"
+    },
+    {
+      "start": "F4",
+      "length": 2,
+      "orientation": "V"
+    },
+    {
+      "start": "C3",
+      "length": 2,
+      "orientation": "H"
+    }
+  ],
+  "agent": "probabilistic",
+  "agent_seed": "2026:6x6:2:probabilistic",
+  "board_seed": "2026:6x6:2",
+  "num_shots": 14,
+  "shots": [
+    {
+      "cell": "D4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0121
+    },
+    {
+      "cell": "C3",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 62.5688
+    },
+    {
+      "cell": "B3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 32.4212
+    },
+    {
+      "cell": "C2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 23.326
+    },
+    {
+      "cell": "C4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 15.1932
+    },
+    {
+      "cell": "C5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 7.442
+    },
+    {
+      "cell": "D3",
+      "result": "sunk",
+      "sunk": {
+        "start": "C3",
+        "length": 2,
+        "orientation": "H"
+      },
+      "time_ms": 4.5244
+    },
+    {
+      "cell": "B4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.5063
+    },
+    {
+      "cell": "A4",
+      "result": "sunk",
+      "sunk": {
+        "start": "A4",
+        "length": 3,
+        "orientation": "H"
+      },
+      "time_ms": 0.2536
+    },
+    {
+      "cell": "E2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.1096
+    },
+    {
+      "cell": "E5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0975
+    },
+    {
+      "cell": "B1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0924
+    },
+    {
+      "cell": "F4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0903
+    },
+    {
+      "cell": "F5",
+      "result": "sunk",
+      "sunk": {
+        "start": "F4",
+        "length": 2,
+        "orientation": "V"
+      },
+      "time_ms": 0.0771
+    }
+  ],
+  "metadata": {}
+}

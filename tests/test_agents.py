@@ -11,16 +11,20 @@ from amiral_batti.observation import Observation
 
 
 def test_registry():
-    for name in BASELINE_AGENTS:
+    assert set(BASELINE_AGENTS) | {"probabilistic"} == set(AGENT_FACTORIES)
+    for name in AGENT_FACTORIES:
         assert make_agent(name).name == name
     with pytest.raises(ValueError):
         make_agent("yok")
 
 
-@pytest.mark.parametrize("name", list(AGENT_FACTORIES))
+@pytest.mark.parametrize("name", BASELINE_AGENTS)
 @pytest.mark.parametrize("config_name", list(CONFIGS))
 def test_agents_play_hundreds_of_games(name, config_name):
-    """Her ajan her tahtada yüzlerce oyunu hatasız bitirmeli (aynı hücreye iki kez ateş yok)."""
+    """Her baseline her tahtada yüzlerce oyunu hatasız bitirmeli (aynı hücreye iki kez ateş yok).
+
+    Olasılıksal ajan daha yavaş olduğundan daha az oyunla ``test_probabilistic.py``'de sınanır.
+    """
     config = CONFIGS[config_name]
     agent = make_agent(name)
     for seed, board in generate_boards(config, 200):
@@ -31,7 +35,7 @@ def test_agents_play_hundreds_of_games(name, config_name):
         assert result.shots <= config.num_cells
 
 
-@pytest.mark.parametrize("name", list(AGENT_FACTORIES))
+@pytest.mark.parametrize("name", BASELINE_AGENTS)
 def test_same_seed_same_game(name):
     seed, board = generate_boards(CONFIGS["8x8"], 1)[0]
     first = play_game(make_agent(name), board.copy(), agent_seed="x")
