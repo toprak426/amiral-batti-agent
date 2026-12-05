@@ -171,6 +171,13 @@ geçer. Bu yüzden 9. haftanın resmî karşılaştırması 6×6'dadır.
 Tam tablo ve ikili karşılaştırmalar: `results/probabilistic_6x6_summary.md`
 (komut: `python experiments/run_probabilistic.py`).
 
+**Ön sonuç: 8×8 ve 10×10 (100'er oyun).** Ajan oyunun başında geçici yaklaşık yöntemle, sonra tam
+sayımla oynadığında da en güçlü baseline'ı geçiyor. 8×8'de 30,33 ± 1,25 atış (baseline 35,31 ± 1,16;
+%14,1 daha az), 10×10'da 45,78 ± 1,61 atış (baseline 51,98 ± 1,72; %11,9 daha az). Karar süresi atış
+başına ~170 ms (8×8) ve ~80 ms (10×10). Bu sayılar yalnızca yönü gösterir; resmî karşılaştırma
+Monte Carlo eklendikten sonra 1.000 oyunla yapılacaktır (`results/probabilistic_8x8_summary.md`,
+`results/probabilistic_10x10_summary.md`).
+
 ## 5. Varsayımlar ve sınırlılıklar
 
 - Gemiler yatay/dikeydir, değebilir, çakışamaz. Gemi battığında ortam batan geminin hücrelerini bildirir.
