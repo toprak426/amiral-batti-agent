@@ -3,7 +3,8 @@
 *Yapay Zekâ dersi · Grup 2 · Emir Mutlu, Toprak Gürsoy, Furkan Aydın, Recep Eray Genç, Bertuğ Has*
 
 > Sorumlu: **Bertuğ Has** (3. hafta: problem tanımı ve ilgili çalışmalar bölümleri, baseline grafikleri).
-> Bu taslak final raporun ilk bölümleridir; yöntem ve sonuç bölümleri sonraki haftalarda eklenecektir.
+> Bu taslak final raporun ilk bölümleridir. 9. haftada olasılıksal ajanın yöntemi ve 6×6 sonuçları
+> eklendi (§4); Monte Carlo, oracle ve 8×8/10×10 karşılaştırmaları sonraki haftalarda eklenecektir.
 
 ---
 
@@ -116,7 +117,68 @@ yerleşim tam olarak sayıldı; 10×10 için Monte Carlo tahmini **≈ 15 milyar
 
 ![Olasılık haritaları](../results/figures/olasilik_haritalari_6x6.png)
 
-## 4. Varsayımlar ve sınırlılıklar
+## 4. Yöntem: olasılıksal ajan (9. hafta)
+
+Ajan her turda gözlemi (ıskalamalar, isabetler, batan gemiler) bir CSP'ye çevirir. Geri izlemeli
+çözücüyle gözlemlerle tutarlı **bütün** filo yerleşimlerini bulur. Her hücre için
+
+```
+P(h) = (h'yi kaplayan tutarlı yerleşim sayısı) / (tutarlı yerleşim sayısı)
+```
+
+olasılığını hesaplar ve ateş edilmemiş hücreler arasında P'si en yüksek olana ateş eder. Her geçerli
+yerleşim önsel olarak eşit olası kabul edildiğinden (tahta üretimi de düzgündür) bu değer, gözlemler
+verildiğinde hücrede gemi olmasının **kesin sonsal olasılığıdır**. Bu açgözlü (greedy) karar
+kuralı tek adımda isabet olasılığını en büyüklemektir. Hunt ve target modları ayrıca yazılmamıştır:
+ikisi de aynı haritadan kendiliğinden çıkar. Ayrıntılar: `docs/04_olasilik_yontemi.md` §5,
+kod: `amiral_batti/agents/probabilistic.py`.
+
+DataGenetics'in olasılık yoğunluğu yönteminden farkı şudur: o yöntem gemileri **ayrı ayrı** sayar
+ve isabetleri sezgisel ağırlıkla işler. Bizim ajanımız bütün gemileri ve K1–K6 kısıtlarını
+**birlikte** çözer. Örneğin iki geminin aynı hücreye düştüğü imkânsız durumları saymaz; bir
+isabetin mutlaka bir gemi tarafından kaplanması gerektiğini kesin kısıt olarak kullanır.
+
+**Hesaplama sınırı.** Tam sayım 6×6'da her turda yapılabilir: boş tahtada 56.824 yerleşim vardır ve
+bu sonuç önbelleğe alınır. 8×8 ve 10×10'da oyunun başındaki yerleşim sayısı (≈ 20 milyon,
+≈ 15 milyar) tam sayım için çok büyüktür. 10. haftada Monte Carlo örnekleme eklenene kadar ajan bu
+turlarda DataGenetics tarzı yaklaşık yönteme düşer ve yerleşim sayısı yeterince azalınca tam sayıma
+geçer. Bu yüzden 9. haftanın resmî karşılaştırması 6×6'dadır.
+
+### 4.1 Sonuç: 6×6, aynı 1.000 tahta
+
+| Ajan | Ortalama ± %95 GA | Medyan | %90 | Maks | ms/atış |
+|---|---:|---:|---:|---:|---:|
+| Rastgele | 32,26 ± 0,23 | 33 | 36 | 36 | 0,0002 |
+| Hunt-target (klasik) | 23,96 ± 0,33 | 24 | 31 | 36 | 0,0002 |
+| Hunt-target + dama | 22,21 ± 0,25 | 23 | 27 | 32 | 0,0002 |
+| Hunt-target + dama + batan gemi | 20,22 ± 0,24 | 21 | 25 | 29 | 0,0002 |
+| **Olasılıksal ajan (CSP)** | **18,03 ± 0,23** | **18** | **23** | **27** | 8,87 |
+
+![Olasılıksal ajan, 6x6](../results/figures/olasiliksal_6x6.png)
+
+**Gözlemler.**
+
+1. Olasılıksal ajan en güçlü baseline'dan ortalamada **2,19 atış (%10,8)**, rastgele ajandan
+   **%44,1** daha az atış yapar. Güven aralıkları örtüşmez.
+2. Aynı tahtada oynanan oyunların %63,6'sında en güçlü baseline'dan iyi, %6,6'sında eşit,
+   %29,8'inde kötüdür; kazanma oranı 0,658'dir. Klasik hunt-target'a karşı kazanma oranı 0,808'dir.
+3. En kötü oyun da iyileşir: en fazla 27 atış (en güçlü baseline 29, rastgele 36). Tamamlanma
+   eğrisi bütün aralıkta en soldadır.
+4. Bedeli karar süresidir: atış başına ~9 ms, baseline'larda ~0,0002 ms. Süre ilk turlarda en
+   yüksektir (boş tahta haritası önbellekten gelir, ikinci atışta hâlâ çok yerleşim vardır) ve oyun ilerledikçe milisaniyelerin altına iner. 6×6'da bir oyun yine
+   de saniyenin altında biter.
+
+Tam tablo ve ikili karşılaştırmalar: `results/probabilistic_6x6_summary.md`
+(komut: `python experiments/run_probabilistic.py`).
+
+**Ön sonuç: 8×8 ve 10×10 (100'er oyun).** Ajan oyunun başında geçici yaklaşık yöntemle, sonra tam
+sayımla oynadığında da en güçlü baseline'ı geçiyor. 8×8'de 30,33 ± 1,25 atış (baseline 35,31 ± 1,16;
+%14,1 daha az), 10×10'da 45,78 ± 1,61 atış (baseline 51,98 ± 1,72; %11,9 daha az). Karar süresi atış
+başına ~170 ms (8×8) ve ~80 ms (10×10). Bu sayılar yalnızca yönü gösterir; resmî karşılaştırma
+Monte Carlo eklendikten sonra 1.000 oyunla yapılacaktır (`results/probabilistic_8x8_summary.md`,
+`results/probabilistic_10x10_summary.md`).
+
+## 5. Varsayımlar ve sınırlılıklar
 
 - Gemiler yatay/dikeydir, değebilir, çakışamaz. Gemi battığında ortam batan geminin hücrelerini bildirir.
 - Rakip gemilerini düzgün rastgele yerleştirir; ajan da her geçerli yerleşimi eşit olası kabul eder.

@@ -3,6 +3,7 @@
 Örnekler::
 
     python -m amiral_batti play --config 6x6 --agent hunt_target --board-seed 7 --steps
+    python -m amiral_batti play --config 6x6 --agent probabilistic --board-seed 7 --steps
     python -m amiral_batti play --config 10x10 --agent random --record kayitlar/oyun.json
     python -m amiral_batti replay kayitlar/oyun.json --step 12
     python -m amiral_batti csp --config 6x6 --hit D4 --miss C4 D3
