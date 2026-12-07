@@ -2,4 +2,4 @@
 # Aşağıdakiler testler, grafikler ve demo arayüzü içindir.
 pytest>=8
 matplotlib>=3.8
-streamlit>=1.35
+streamlit>=1.49  # düğme ve tablolarda width="stretch" (eskiyen use_container_width yerine)

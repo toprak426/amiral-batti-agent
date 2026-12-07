@@ -165,7 +165,7 @@ def new_game() -> None:
     st.session_state.game_meta = {"config": config_name, "board_seed": board_seed}
 
 
-if st.sidebar.button("Yeni oyun", type="primary", use_container_width=True) or "game" not in st.session_state:
+if st.sidebar.button("Yeni oyun", type="primary", width="stretch") or "game" not in st.session_state:
     new_game()
 
 show_ships = st.sidebar.checkbox("Gemileri göster", value=False)
@@ -183,10 +183,10 @@ tab_live, tab_pvp, tab_duel, tab_replay, tab_about = st.tabs(
 with tab_live:
     st.subheader(f"{meta['config']} tahta · {AGENT_DESCRIPTIONS.get(session.agent.name, session.agent.name)}")
     c1, c2, c3, c4 = st.columns(4)
-    step_one = c1.button("1 atış", disabled=session.done, use_container_width=True)
-    step_ten = c2.button("10 atış", disabled=session.done, use_container_width=True)
-    step_all = c3.button("Sonuna kadar", disabled=session.done, use_container_width=True)
-    if c4.button("Yeniden başlat", use_container_width=True):
+    step_one = c1.button("1 atış", disabled=session.done, width="stretch")
+    step_ten = c2.button("10 atış", disabled=session.done, width="stretch")
+    step_all = c3.button("Sonuna kadar", disabled=session.done, width="stretch")
+    if c4.button("Yeniden başlat", width="stretch"):
         new_game()
         session = st.session_state.game
 
@@ -226,7 +226,7 @@ with tab_live:
         history = [{"#": i + 1, "Hücre": o.label, "Sonuç": o.result.label_tr,
                     "Batan": o.sunk_ship.label if o.sunk_ship else ""}
                    for i, o in enumerate(obs.history)]
-        st.dataframe(list(reversed(history))[:15], hide_index=True, use_container_width=True)
+        st.dataframe(list(reversed(history))[:15], hide_index=True, width="stretch")
 
 # --------------------------------------------------------------------------- ajana karşı oyna
 def new_pvp() -> None:
@@ -266,7 +266,7 @@ with tab_pvp:
     if "pvp" not in st.session_state or st.session_state.pvp["config"] != config_name:
         new_pvp()
     p1, p2, _ = st.columns([1, 2, 2])
-    if p1.button("Yeni oyun ", use_container_width=True):
+    if p1.button("Yeni oyun ", width="stretch"):
         new_pvp()
     show_agent_map = p2.toggle("Ajanın haritası", value=False,
                                help="Olasılıksal ajanın sizin tahtanız için hesapladığı son olasılık haritası.")
@@ -297,7 +297,7 @@ with tab_pvp:
                     label = BUTTON_SYMBOLS[state]
                 cols[c + 1].button(label, key=f"pvp_{r}_{c}", on_click=pvp_fire, args=(r, c),
                                    disabled=bool(game["winner"]) or state is not CellState.UNKNOWN,
-                                   help=cell_to_label((r, c)), use_container_width=True)
+                                   help=cell_to_label((r, c)), width="stretch")
         st.caption("· ateş edilmedi · ○ ıskalama · ✕ isabet · ■ batan gemi · ▫ (oyun sonu) bulunamayan gemi")
     with right:
         st.markdown(f"**Sizin tahtanız** · ajan: {AGENT_DESCRIPTIONS.get(agent_session.agent.name)} · "
@@ -309,7 +309,7 @@ with tab_pvp:
         if show_agent_map and agent_map is None:
             st.caption("Bu ajan olasılık haritası kullanmıyor ya da henüz atış yapmadı.")
         st.dataframe([{"Hamle": line} for line in reversed(game["log"][-12:])], hide_index=True,
-                     use_container_width=True)
+                     width="stretch")
 
 # --------------------------------------------------------------------------- iki ajan yarışı
 with tab_duel:
@@ -336,10 +336,10 @@ with tab_duel:
         new_duel()
     match: Match = st.session_state.duel
     b1, b2, b3, b4 = st.columns(4)
-    turns = (1 if b1.button("1 tur", disabled=match.done, use_container_width=True) else
-             20 if b2.button("10 tur", disabled=match.done, use_container_width=True) else
-             100_000 if b3.button("Sonuna kadar ", disabled=match.done, use_container_width=True) else 0)
-    if b4.button("Yeni maç", use_container_width=True):
+    turns = (1 if b1.button("1 tur", disabled=match.done, width="stretch") else
+             20 if b2.button("10 tur", disabled=match.done, width="stretch") else
+             100_000 if b3.button("Sonuna kadar ", disabled=match.done, width="stretch") else 0)
+    if b4.button("Yeni maç", width="stretch"):
         new_duel()
         match = st.session_state.duel
     with st.spinner("Ajanlar oynuyor..."):
