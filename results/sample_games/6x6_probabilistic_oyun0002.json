@@ -1,7 +1,7 @@
 {
   "format": "amiral-batti-kayit",
   "version": 1,
-  "created_at": "2026-12-06T23:39:10+00:00",
+  "created_at": "2026-12-07T01:19:48+00:00",
   "config": "6x6",
   "board_size": 6,
   "ship_lengths": [
@@ -35,37 +35,37 @@
       "cell": "D4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.0149
+      "time_ms": 0.0155
     },
     {
       "cell": "C3",
       "result": "hit",
       "sunk": null,
-      "time_ms": 96.0061
+      "time_ms": 96.9049
     },
     {
       "cell": "B3",
       "result": "miss",
       "sunk": null,
-      "time_ms": 51.3049
+      "time_ms": 50.9747
     },
     {
       "cell": "C2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 35.0031
+      "time_ms": 36.5897
     },
     {
       "cell": "C4",
       "result": "hit",
       "sunk": null,
-      "time_ms": 23.5123
+      "time_ms": 25.315
     },
     {
       "cell": "C5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 11.6754
+      "time_ms": 11.9901
     },
     {
       "cell": "D3",
@@ -75,13 +75,13 @@
         "length": 2,
         "orientation": "H"
       },
-      "time_ms": 7.0628
+      "time_ms": 7.2127
     },
     {
       "cell": "B4",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.81
+      "time_ms": 0.8909
     },
     {
       "cell": "A4",
@@ -91,31 +91,31 @@
         "length": 3,
         "orientation": "H"
       },
-      "time_ms": 0.3565
+      "time_ms": 0.5634
     },
     {
       "cell": "E2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.1701
+      "time_ms": 0.2544
     },
     {
       "cell": "E5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.1596
+      "time_ms": 0.2333
     },
     {
       "cell": "B1",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.1595
+      "time_ms": 0.216
     },
     {
       "cell": "F4",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.1431
+      "time_ms": 0.2164
     },
     {
       "cell": "F5",
@@ -125,7 +125,7 @@
         "length": 2,
         "orientation": "V"
       },
-      "time_ms": 0.1224
+      "time_ms": 0.1789
     }
   ],
   "metadata": {}

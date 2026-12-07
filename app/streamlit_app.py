@@ -39,6 +39,7 @@ from amiral_batti.match import Match  # noqa: E402
 from amiral_batti.observation import CellState, Observation  # noqa: E402
 from amiral_batti.probability import NoConsistentLayoutError, ProbabilityMap  # noqa: E402
 from amiral_batti.recording import GameRecord, GameReplayer  # noqa: E402
+from amiral_batti.utils import fmt_int  # noqa: E402
 
 st.set_page_config(page_title="Amiral Battı Ajanı", page_icon="⚓", layout="wide")
 
@@ -104,11 +105,15 @@ def board_html(obs: Observation, board: Board | None = None, pmap: ProbabilityMa
 
 @st.cache_data(show_spinner=False, max_entries=256)
 def cached_heat_map(size: int, ship_lengths: tuple[int, ...], history_json: str):
-    """Isı haritası: küçük durumda tam sayım, büyük durumda sabit tohumlu Monte Carlo (2.000 örnek)."""
+    """Isı haritası: küçük durumda tam sayım, büyük durumda sabit tohumlu Monte Carlo (2.000 örnek).
+
+    Boş tahtada ajanın önbellekteki haritası gösterilir (6x6'da tam sayım, büyük tahtada 50.000
+    örnek); böylece haritadaki en olası hücre ajanın ilk atışta kullandığı haritayla aynıdır.
+    """
     obs = Observation(size, ship_lengths)
     for item in json.loads(history_json):
         obs.apply(ShotOutcome.from_dict(item))
-    return ProbabilisticAgent(seed="isi-haritasi", n_samples=2000)._compute(obs)
+    return ProbabilisticAgent(seed="isi-haritasi", n_samples=2000).compute_map(obs)
 
 
 def heat_map(obs: Observation) -> tuple[str | None, ProbabilityMap | None]:
@@ -122,14 +127,15 @@ def heat_map(obs: Observation) -> tuple[str | None, ProbabilityMap | None]:
 def heat_caption(method: str | None, pmap: ProbabilityMap, obs: Observation) -> None:
     best = pmap.most_likely_cells(exclude=obs.shot_cells)
     labels = ", ".join(cell_to_label(c) for c in best[:4])
+    # Binlik ayırıcı yalnızca sayıya uygulanır; hücre listesindeki virgüller ("E4, D5") korunur.
     if method == EXACT:
-        st.caption(f"Tam sayım: **{pmap.total:,}** tutarlı yerleşim · en olası: **{labels}** "
-                   f"(P = {pmap.probability(best[0]):.3f})".replace(",", "."))
+        st.caption(f"Tam sayım: **{fmt_int(pmap.total)}** tutarlı yerleşim · en olası: **{labels}** "
+                   f"(P = {pmap.probability(best[0]):.3f})")
     elif method == APPROX:
         st.caption(f"Yöntem: {METHOD_LABELS[APPROX]} (değerler göreli) · en olası: **{labels}**")
     else:
-        st.caption(f"Monte Carlo: **{pmap.total:,}** düzgün örnek · en olası: **{labels}** "
-                   f"(P ≈ {pmap.probability(best[0]):.2f})".replace(",", "."))
+        st.caption(f"Monte Carlo: **{fmt_int(pmap.total)}** düzgün örnek · en olası: **{labels}** "
+                   f"(P ≈ {pmap.probability(best[0]):.2f})")
 
 
 def legend() -> None:

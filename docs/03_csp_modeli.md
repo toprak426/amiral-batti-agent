@@ -3,7 +3,8 @@
 > Sorumlu: **Emir Mutlu** — 6. hafta: CSP incelemesi ve kısıt listesi · 7. hafta: CSP modeli ve örnek ·
 > 8. hafta: 6×6'da bütün tutarlı yerleşimleri bulan geri izlemeli çözücü · 9. hafta: kısıt yayılımı,
 > budama ve çözüm süreleri (§5) · 10. hafta: tutarlı yerleşim örnekleyicisi, Furkan ile (§6) ·
-> 11. hafta: tam sayım ile örnekleme farkları ve süre grafiği (§7)
+> 11. hafta: tam sayım ile örnekleme farkları ve süre grafiği (§7) · 12. hafta öncesi: örnekleyicinin
+> yenilenmesi, isabet kapsamalı örnekleme (§6)
 >
 > Kod: `amiral_batti/csp/model.py`, `amiral_batti/csp/solver.py`, `amiral_batti/sampling.py` ·
 > Testler: `tests/test_csp.py`, `tests/test_sampling.py`
@@ -245,18 +246,47 @@ uygulanmış konumlar) bağımsız ve eşit olasılıkla seçilir; gemiler çak�
 dağılımı alanların çarpımı üzerinde düzgün olduğundan, kabul edilen örnekler tutarlı yerleşimler
 üzerinde **tam olarak düzgündür**. Boş 10×10'da kabul oranı ~%39.
 
-**Yöntem 2: çapalı reddetmeli örnekleme (aktif isabet varken).** Rastgele gemilerin bir isabeti
-kaplama şansı düşüktür. Bu yüzden bir "çapa" isabet `h` seçilir (en az konumla kaplanan isabet).
-Her tutarlı yerleşimde `h`'yi tam olarak bir gemi kaplar (gemiler çakışamaz). Öneri:
+**Yöntem 2: isabet kapsamalı reddetmeli örnekleme (aktif isabet varken).** Rastgele seçilen
+gemilerin isabetleri kaplama şansı düşüktür ve her yeni isabetle hızla azalır. Bu yüzden her tutarlı
+yerleşim tek biçimde iki parçaya ayrılır: isabetlere değen gemiler (**kapsama** `π`: bütün aktif
+isabetleri kaplayan, birbiriyle çakışmayan gemi–konum atamaları) ve hiçbir isabete değmeyen
+**serbest** gemiler.
 
-1. `h`'yi kaplayabilen gemilerden biri `i` eşit olasılıkla seçilir,
-2. `i`'nin `h`'yi kaplayan konumlarından (`D_i^h`) biri eşit olasılıkla seçilir,
-3. diğer gemiler kendi alanlarından eşit olasılıkla seçilir.
+1. Bütün kapsamalar küçük bir aramayla sayılır: isabetler en az konumla kaplanandan başlayarak
+   sırayla ele alınır; henüz kaplanmamış her isabet için onu kaplayabilen her (kullanılmamış gemi,
+   önceki seçimlerle çakışmayan konum) seçeneği denenir.
+2. Bir kapsama `π`, serbest gemilerin alan boyutlarının çarpımı `B(π) = Π |D_j'|` ile orantılı
+   olasılıkla seçilir (`D_j'`: `j` gemisinin hiçbir isabete değmeyen konumları).
+3. Serbest gemiler `D_j'` içinden bağımsız ve eşit olasılıkla seçilir; çakışırlarsa (K2) örnek atılır.
 
-Bir yerleşimin bu öneriyle üretilme olasılığı `|D_i| / |D_i^h|` ile orantılıdır. Öneri bu yüzden
-`(|D_i^h| / |D_i|) / max_j(|D_j^h| / |D_j|)` olasılıkla kabul edilir; çarpım her yerleşim için aynı
-sabite eşit olur, yani kabul edilen örnekler yine **tam olarak düzgündür**. Kalan isabetlerin
-kaplanması (K5) ve çakışmama (K2) ayrıca denetlenir.
+Bir yerleşimin üretilme olasılığı `B(π)/ΣB · Π 1/|D_j'| = 1/ΣB` olur: bütün tutarlı yerleşimler için
+aynıdır, yani kabul edilen örnekler **tam olarak düzgündür**. Kabul oranı yalnızca serbest gemilerin
+birbiriyle çakışma oranına bağlıdır, isabet sayısıyla düşmez. Kapsama sayısı 20.000'i aşacaksa (çok
+sayıda dağınık isabet) isabetlerin yalnızca bir kısmı bu yolla kaplanır, kalanların kaplanması örnekten
+sonra denetlenir. Örnekler yine tam düzgündür ama kabul oranı düşer. Ajanın gerçek oyunlarında bu
+sınıra nadiren ulaşılır: 10×10'da ana deneyin ilk 100 oyunundaki 962 isabetli Monte Carlo turunun 4'ünde
+(4–5 aktif isabet), 8×8'de hiç. Bu turlarda da istenen 1.000 örnek çekildi.
+
+**İlk sürüm ve neden değişti (12. hafta öncesi iyileştirme).** 10. haftadaki ilk sürüm ("çapalı"
+örnekleme) yalnızca bir isabeti garanti ediyordu: o isabeti kaplayan bir gemi seçiliyor, diğer
+gemiler rastgele konuyor ve kalan isabetlerin rastlantıyla kaplanması bekleniyordu. Bu da tam
+düzgündü, ama gerçek 10×10 oyunlarında kabul oranı aktif isabet sayısıyla hızla düştü; bazı turlarda
+istenen 1.000 örneğe ulaşılamadı ve ajan son çare yöntemine düştü. İki yöntem aynı gözlemlerde
+karşılaştırıldı (`experiments/compare_samplers.py`, `results/sampler_comparison.md`):
+
+| Aktif isabet | Tur | Kabul oranı (eski → yeni) | Süre, ms (eski → yeni) | 1.000 örneğe ulaşılamayan tur (eski → yeni) |
+|---|---:|---:|---:|---:|
+| 1 | 392 | %35,6 → %57,5 | 4,7 → 3,5 | 0 → 0 |
+| 2 | 267 | %22,0 → %62,3 | 9,1 → 3,3 | 0 → 0 |
+| 3 | 177 | %13,9 → %65,3 | 18,1 → 3,7 | 2 → 0 |
+| 4 | 96 | %11,8 → %65,8 | 28,2 → 5,2 | 2 → 0 |
+| 5+ | 30 | %0,6 → %72,3 | 206,5 → 9,1 | 18 → 0 |
+
+*10×10, ana deneyin ilk 100 oyununda Monte Carlo ile karar verilen ve aktif isabet bulunan 962 tur;
+iki yöntem aynı gözlemden 1.000 örnek ister (deneme bütçesi 200.000).* 8×8'de de görünüm aynı (396
+tur; eski yöntemde 5 turda 1.000 örneğe ulaşılamadı, yenisinde hiç). Eski yöntemde kabul oranı her
+yeni isabetle kabaca yarıya iniyor; yenisinde isabet sayısıyla düşmüyor. Ana deneyde 10×10'da son
+çare yöntemine düşülen karar sayısı 8.892'de 3'ten 8.915'te 0'a indi (`docs/08` §4).
 
 **Doğruluk (6×6'da tam sonuçla karşılaştırma, `results/sampling_vs_exact.md`):**
 
@@ -267,7 +297,11 @@ kaplanması (K5) ve çakışmama (K2) ayrıca denetlenir.
 - *Testler:* 8 rastgele 6×6 gözleminde 20.000 örnekle en büyük hata < 0,025; küçük örneklerde her
   yerleşimin eşit sıklıkta üretildiği istatistiksel olarak sınanır.
 
-**Hız:** 10×10'da 1.000 örnekten olasılık haritası boş tahtada ~6 ms, iki isabetle ~16 ms.
+**Hız:** 10×10'da 1.000 örnekten olasılık haritası boş tahtada ~6 ms, oyun sırasındaki Monte Carlo
+turlarında medyan ~4 ms sürer (turların %90'ı 6 ms'nin, 3 ve daha çok aktif isabetle 11 ms'nin
+altında; en uzunu 45 ms, çok kapsamalı bir durum). Kapsamaların sayımında her isabeti kaplayabilen
+(gemi, konum) seçenekleri önceden çıkarılır ve dallanmada yalnızca bunlar taranır; bu, çıktıyı
+değiştirmeden en çok kapsamalı gerçek durumlarda sayımı ~3 kat hızlandırdı.
 
 ```python
 from amiral_batti.sampling import ConsistentLayoutSampler, monte_carlo_map
@@ -292,7 +326,7 @@ print(ornekleyici.stats.acceptance_rate)            # kabul oranı
   Kararlar: N = 1.000'de Monte Carlo'nun seçtiği hücre %80 oranında tam sayımın en iyi hücresiyle
   aynıdır; farklı olduğunda olasılıkları birbirine çok yakın hücreler arasında seçim yapmıştır:
   seçilen hücrenin gerçek olasılığı en iyiden ortalama yalnızca **0,002** düşüktür (N = 30'da bile
-  0,017). Bu yüzden atış sayısı örnek sayısından neredeyse etkilenmez (`docs/04` §6).
+  0,019). Bu yüzden atış sayısı örnek sayısından neredeyse etkilenmez (`docs/04` §6).
 
 ![Örnekleme ve tam sayım](../results/figures/ornekleme_vs_tam.png)
 

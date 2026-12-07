@@ -12,12 +12,12 @@ Olasılıksal ajanın 40 gerçek oyunundan 229 konum (0., 3., 6., 9., 12. ve 15.
 
 | N | Ortalama en büyük hata | Ortalama mutlak hata | Teorik std. hata (p=0,5) | Aynı karar | Olasılık kaybı | ms/konum |
 |---:|---:|---:|---:|---:|---:|---:|
-| 30 | 0.146 | 0.0476 | 0.091 | %52.4 | 0.0167 | 0.2 |
-| 100 | 0.080 | 0.0261 | 0.050 | %65.9 | 0.0082 | 0.3 |
-| 300 | 0.046 | 0.0148 | 0.029 | %71.2 | 0.0043 | 0.8 |
-| 1.000 | 0.025 | 0.0082 | 0.016 | %80.3 | 0.0021 | 2.6 |
-| 3.000 | 0.015 | 0.0048 | 0.009 | %85.2 | 0.0010 | 7.7 |
-| 10.000 | 0.008 | 0.0026 | 0.005 | %90.8 | 0.0003 | 25.7 |
+| 30 | 0.147 | 0.0479 | 0.091 | %52.8 | 0.0190 | 0.1 |
+| 100 | 0.080 | 0.0263 | 0.050 | %65.9 | 0.0076 | 0.3 |
+| 300 | 0.046 | 0.0149 | 0.029 | %71.6 | 0.0041 | 0.6 |
+| 1.000 | 0.025 | 0.0082 | 0.016 | %79.9 | 0.0022 | 1.9 |
+| 3.000 | 0.014 | 0.0048 | 0.009 | %85.2 | 0.0011 | 5.6 |
+| 10.000 | 0.008 | 0.0027 | 0.005 | %90.0 | 0.0004 | 18.8 |
 
 - **Aynı karar:** Monte Carlo'nun seçtiği hücre, tam sayımın en olası hücrelerinden biri mi (eşitlikler dahil)? Seçim farklı olduğunda bunun nedeni, olasılıkları birbirine çok yakın hücrelerin sırasının örnekleme gürültüsüyle yer değiştirmesidir.
 - **Olasılık kaybı:** seçilen hücrenin gerçek (tam sayım) olasılığının, en iyi hücrenin olasılığından ortalama ne kadar düşük olduğu. Karar farklı olsa bile seçilen hücre en iyiye çok yakındır; bu yüzden atış sayısı örnek sayısından neredeyse etkilenmez (`results/sample_size_summary.md`).

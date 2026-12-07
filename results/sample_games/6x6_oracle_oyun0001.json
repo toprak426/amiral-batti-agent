@@ -1,7 +1,7 @@
 {
   "format": "amiral-batti-kayit",
   "version": 1,
-  "created_at": "2026-12-06T23:39:10+00:00",
+  "created_at": "2026-12-07T01:19:48+00:00",
   "config": "6x6",
   "board_size": 6,
   "ship_lengths": [
@@ -35,13 +35,13 @@
       "cell": "D3",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.0203
+      "time_ms": 0.021
     },
     {
       "cell": "C4",
       "result": "hit",
       "sunk": null,
-      "time_ms": 96.4805
+      "time_ms": 97.2391
     },
     {
       "cell": "B4",
@@ -63,31 +63,31 @@
       "cell": "E5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 2.1802
+      "time_ms": 2.2305
     },
     {
       "cell": "C2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 1.8137
+      "time_ms": 1.859
     },
     {
       "cell": "E2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 1.514
+      "time_ms": 1.5015
     },
     {
       "cell": "D1",
       "result": "miss",
       "sunk": null,
-      "time_ms": 1.2782
+      "time_ms": 1.2543
     },
     {
       "cell": "B1",
       "result": "hit",
       "sunk": null,
-      "time_ms": 1.0759
+      "time_ms": 1.082
     },
     {
       "cell": "C1",
@@ -103,7 +103,7 @@
       "cell": "B6",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.1585
+      "time_ms": 0.1596
     },
     {
       "cell": "A6",

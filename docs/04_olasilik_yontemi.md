@@ -4,7 +4,8 @@
 > notu · 7. hafta: olasılık hesabının tasarımı ve elle hesaplanan test örnekleri ·
 > 8. hafta: geçerli yerleşimlerden olasılık hesaplayan fonksiyon ve testleri · 9. hafta: olasılıksal
 > ajan ve 6×6 ilk deneyi (§5) · 10. hafta: 8×8/10×10 için Monte Carlo'nun ajana eklenmesi, Emir ile
-> (§5) · 11. hafta: örnek sayısının atış sayısına ve karar süresine etkisi (§6)
+> (§5) · 11. hafta: örnek sayısının atış sayısına ve karar süresine etkisi (§6) ·
+> **Emir Mutlu** — 12. hafta öncesi: ana deneyden sonraki iyileştirmeler ve denemeler (§7)
 >
 > Kod: `amiral_batti/probability.py`, `amiral_batti/agents/probabilistic.py` ·
 > Testler: `tests/test_probability.py`, `tests/test_probabilistic.py`
@@ -260,27 +261,114 @@ Büyük tahtalardaki sonuçlar (Monte Carlo ile, 1.000'er oyun) ana deneydedir:
 
 | N | 8×8 ortalama atış | 10×10 ortalama atış | Std. hata (0,5/√N) |
 |---:|---:|---:|---:|
-| 25 | 29,34 ± 0,66 | 44,48 ± 1,06 | 0,100 |
-| 100 | 29,89 ± 0,66 | 45,01 ± 1,06 | 0,050 |
-| 250 | 29,26 ± 0,68 | 44,81 ± 1,08 | 0,032 |
-| 1.000 | 29,21 ± 0,68 | 44,82 ± 1,07 | 0,016 |
-| 2.000 | 28,93 ± 0,66 | 45,21 ± 1,14 | 0,011 |
+| 25 | 29,64 ± 0,64 | 45,03 ± 1,08 | 0,100 |
+| 50 | 30,21 ± 0,69 | 44,76 ± 1,03 | 0,071 |
+| 100 | 29,91 ± 0,66 | 44,14 ± 1,03 | 0,050 |
+| 250 | 29,25 ± 0,68 | 45,16 ± 1,04 | 0,032 |
+| 500 | 29,50 ± 0,67 | 44,22 ± 0,99 | 0,022 |
+| 1.000 | 29,02 ± 0,65 | 44,50 ± 1,04 | 0,016 |
+| 2.000 | 29,19 ± 0,65 | 44,58 ± 1,00 | 0,011 |
 
 **Bulgular.**
 
 1. **Atış sayısı örnek sayısından neredeyse etkilenmiyor.** Aynı tahtalarda N = 2.000 ile
-   karşılaştırıldığında farkların hepsi bir atıştan küçük ve güven aralıklarının içinde (12
-   karşılaştırmada yalnızca 8×8'de N = 100 sınırda anlamlı; daha küçük N'lerde fark yok, yani
-   düzenli bir kötüleşme yok).
+   karşılaştırıldığında farklar −0,44 ile +1,02 atış arasında. 12 karşılaştırmada yalnızca 8×8'de
+   N = 50 sınırda anlamlı (+1,02 ± 0,76); N = 25'te bile fark anlamlı değil, yani N küçüldükçe
+   düzenli bir kötüleşme yok (12 karşılaştırmada birinin şansla anlamlı çıkması beklenir).
 2. Nedenleri: boş tahtanın haritası her zaman 50.000 örnekle hesaplanır; bir isabetten sonra
    örnekler isabetin çevresinde toplanır ve en olası komşu az örnekle de doğru seçilir; oyunun
    sonunda ajan tam sayıma geçer ve bu kısım N'den bağımsızdır. Ayrıca Monte Carlo farklı bir hücre
    seçtiğinde bile bu hücrenin gerçek olasılığı en iyiden ortalama yalnızca 0,002 (N = 1.000) ile
-   0,017 (N = 30) düşüktür (`results/sampling_vs_exact.md`, Emir).
+   0,019 (N = 30) düşüktür (`results/sampling_vs_exact.md`, Emir).
 3. Karar süresi N ile yalnızca yavaş artar; sürenin büyük kısmı oyun sonundaki tam sayımdan gelir.
 
 **Seçim: N = 1.000.** Kural: en büyük N ile aynı tahtalarda anlamlı biçimde kötü olmayan ve olasılık
 tahmininin en kötü durum standart hatası 0,5/√N ≤ 0,016 olan en küçük N. Yalnızca atış sayısına
 bakılsaydı N = 25 de yeterdi; ama ısı haritası ve oracle ile karşılaştırma olasılıkların kendisini
-kullandığı için doğruluğu da hedefledik. N = 1.000 örnek bir kararı yalnızca ~3–16 ms uzatır
-(10×10'da boş tahtada ~6 ms, isabetli durumda ~16 ms).
+kullandığı için doğruluğu da hedefledik. 10×10'da 1.000 örnekli bir harita yalnızca ~4–6 ms sürer
+(boş tahtada ~6 ms, oyun sırasındaki Monte Carlo turlarında medyan ~4 ms; makine boşken, tek süreç).
+
+## 7. Ana deneyden sonraki iyileştirmeler ve denenen fikirler (12. hafta öncesi)
+
+> Sorumlu: **Emir Mutlu** · Betikler: `experiments/compare_samplers.py`,
+> `experiments/datagenetics_comparison.py`, `experiments/search_rule_trials.py` · Sonuçlar:
+> `results/sampler_comparison.md`, `results/datagenetics_comparison.md`, `results/search_rule_trials.md`
+
+Ana deneyden sonra ajanın zayıf noktaları üzerinde çalışıldı. Her değişiklik önce ölçüldü. Atış
+sayısını değiştirebilecek bir değişiklik yalnızca, açgözlü kurala göre farkın %95 güven aralığı
+sıfırı dışlarsa benimsenecekti. Bu ölçüm, ana deneyden ayrı 2.000 tahtada (10×10, tahta 1000–2999)
+eşleştirilmiş olarak yapıldı.
+
+**1. Monte Carlo örnekleyicisi (benimsendi).** Aktif isabet varken ilk sürümün kabul oranı isabet
+sayısıyla çöküyordu; bazı turlarda istenen 1.000 örneğe ulaşılamıyor ya da son çare yöntemine
+düşülüyordu. Yeni "isabet kapsamalı" örnekleyici de tam düzgündür ama kabul oranı isabet sayısıyla
+düşmez (`docs/03` §6). Ana deneyin ilk 100 oyunundaki aynı gözlemlerde (10×10, aktif isabetli 962
+Monte Carlo turu) kabul oranı 1 isabetle %36 → %58, 5 ve daha çok isabetle %0,6 → %72 oldu; istenen
+1.000 örneğe ulaşılamayan tur sayısı 22'den 0'a indi, 5 ve daha çok isabetli turlarda bir harita
+ortalama 207 ms yerine 9 ms sürdü (`results/sampler_comparison.md`). İki yöntem de tam düzgün
+olduğundan bu bir doğruluk değil, güvenilirlik ve hız iyileştirmesidir; atış sayısı da rastlantı
+sınırları içinde kaldı (ana deney yeniden çalıştırıldı, `docs/08`).
+
+**2. DataGenetics yöntemiyle aynı ortamda karşılaştırma.** Ana deneyde ajanımızın 10×10 medyanı (44)
+DataGenetics'in olasılık yoğunluğu yöntemi için bildirdiği 42'den yüksekti. Makalenin yöntemi ajan
+olarak eklendi (`datagenetics`, `amiral_batti/agents/density.py`): her gemi için gözlemlerle çelişmeyen
+konumlar **ayrı ayrı** sayılır, isabetten geçen konumlara büyük ağırlık verilir. İki ajan her ayarda
+aynı 3.000 tahtada oynatıldı (fark = DataGenetics − olasılıksal ajan; kalın: anlamlı):
+
+| Tahta | Olasılıksal ajan: ortalama (medyan) | DataGenetics: ortalama (medyan) | Fark ± %95 GA |
+|---|---:|---:|---:|
+| 6×6 | 18,02 (18) | 17,98 (18) | −0,03 ± 0,15 |
+| 8×8 | 29,24 (29) | 29,55 (29) | **+0,32 ± 0,26** |
+| 10×10 | 44,92 (44) | 44,87 (44) | −0,05 ± 0,40 |
+| 10×10, sıralı yerleştirme | 44,45 (44) | 44,81 (44) | +0,36 ± 0,41 |
+
+- **Atış sayısında iki yöntem neredeyse aynı;** yalnızca 8×8'de ajanımız anlamlı biçimde iyi (0,3
+  atış, ~%1).
+- **Makaledeki 42 bizim ortamımızda yöntemin kendisiyle de çıkmıyor** (medyan 44). Yani aradaki fark
+  ajanımızın yönteminden değil, ortamın ayrıntılarından (tahta üretimi, kurallar, ölçüm) gelir; makale
+  bunları ayrıntılı vermez. Gemileri sırayla yerleştiren, düzgün olmayan üretim de farkı açıklamıyor.
+- **Neden bu kadar yakın?** Tam sayımın yapılabildiği turlarda (ajanımızın oyunlarından her tahtada
+  ~660–790 tur) ayrı sayımın seçtiği hücre %78–81 olasılıkla gerçekten en olası hücredir; değilse bile
+  gerçek olasılığı en iyiden ortalama yalnızca 0,010–0,022 düşüktür. Bu, 1.000 örnekli Monte Carlo'nun
+  düzeyine yakındır (6×6'da aynı karar %80, olasılık kaybı 0,002; `results/sampling_vs_exact.md`). Ayrı
+  sayım gemilerin birbirini dışlamasını hesaba katmadığı için olasılıkları doğru ölçeklemez, ama
+  hücrelerin sırasını büyük ölçüde korur; açgözlü kural da yalnızca en yüksek hücreye baktığından fark
+  atış sayısına yansımaz.
+- **Sonuç:** ajanımızın farkı atış sayısında değil, olasılıkların doğruluğundadır (ısı haritası ve
+  olasılıkların kendisini kullanan her hesap için). Ayrı sayım ise atış başına 30–90 kat hızlıdır.
+
+**3. Küçük gemi ağırlıklı arama (benimsenmedi).** Zor tahtalarda zaman en çok son kalan 2'lik gemiyi
+ararken kaybediliyordu (`docs/08` §5). Aktif isabet yokken hücre puanı `Σ_L P_L(h) · L^(−α)` yapıldı;
+`P_L(h)`, `h`'nin `L` uzunluğundaki bir gemiye ait olma olasılığıdır. Böylece küçük gemilere ait
+olabilecek hücreler öne çıkar (α = 0 açgözlü kuralın kendisidir). Denenen üç α değerinin üçü de
+açgözlü kuraldan biraz daha az atış yaptı (0,18–0,43 atış), ama hiçbiri anlamlı değil (aşağıdaki
+tablo). Küçük kazanç arama ıskalamalarından geliyor (α = 1'de 23,00 → 22,51); etkisi varsa yarım
+atıştan küçüktür.
+
+**4. İki adım ileri bakış (benimsenmedi).** Açgözlü kural yalnızca bir sonraki atışın isabet
+olasılığına bakar. En olası 6 aday hücre arasından, sonraki iki atışta beklenen isabet sayısı en
+yüksek olan seçildi:
+
+    P(h) + P(h) · max P(h' | h isabet) + (1 − P(h)) · max P(h' | h ıskalama)
+
+Koşullu olasılıklar her turda ayrıca çekilen 2.000 düzgün örnekten tahmin edildi. Her turda
+kullanıldığında ajan **anlamlı biçimde kötüleşti** (+3,10 ± 0,57 atış): arama ıskalaması azaldı
+(23,00 → 21,65) ama hedef ıskalaması neredeyse iki katına çıktı (4,87 → 9,32). Olası nedeni koşullu
+olasılıkların örnek gürültüsüdür: az örneğe dayanan dallarda (ör. olasılığı düşük bir hücrenin isabet
+dalı) en büyük değer abartılır ve kural, isabetin en olası komşusu yerine başka bir hücreye yönelir.
+Yalnızca aramada kullanıldığında fark yok (−0,11 ± 0,50).
+
+Sonuçlar (10×10, ana deneyden ayrı 2.000 tahta, `results/search_rule_trials.md`; fark = kural −
+açgözlü kural, kalın: anlamlı):
+
+| Kural | Ortalama atış (medyan) | Arama ıskalaması | Hedef ıskalaması | Fark ± %95 GA |
+|---|---:|---:|---:|---:|
+| Açgözlü (ana yöntem) | 44,88 (44) | 23,00 | 4,87 | – |
+| Küçük gemi ağırlıklı, α = 0,5 | 44,61 (44) | 22,69 | 4,91 | −0,27 ± 0,48 |
+| Küçük gemi ağırlıklı, α = 1 | 44,45 (44) | 22,51 | 4,94 | −0,43 ± 0,51 |
+| Küçük gemi ağırlıklı, α = 2 | 44,69 (44) | 22,79 | 4,90 | −0,18 ± 0,52 |
+| İki adım ileri bakış (her tur) | 47,98 (47) | 21,65 | 9,32 | **+3,10 ± 0,57** |
+| İki adım ileri bakış (yalnızca arama) | 44,77 (44) | 22,88 | 4,89 | −0,11 ± 0,50 |
+
+**Sonuç:** hiçbir aday benimseme ölçütünü geçmedi; ajan açgözlü kuralla kaldı. Zor tahtalardaki son
+gemi sorunu (`docs/08` §5) hücre puanının bu basit değişiklikleriyle belirgin biçimde azalmıyor.

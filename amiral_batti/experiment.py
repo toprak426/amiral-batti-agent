@@ -28,7 +28,7 @@ from .agents import make_agent
 from .board import Board
 from .config import GameConfig
 from .game import GameSession
-from .generator import DEFAULT_BASE_SEED, board_seed, random_placements
+from .generator import DEFAULT_BASE_SEED, PLACEMENT_METHODS, board_seed
 from .recording import GameRecord
 
 
@@ -90,20 +90,24 @@ def spec_label(spec) -> str:
 def run_experiment(config: GameConfig, agent_names: Sequence, n_games: int = 1000,
                    base_seed: int = DEFAULT_BASE_SEED, record_dir: str | Path | None = None,
                    record_games: int = 0, progress: bool = False,
-                   agent_factory: Callable[[str], object] | None = None, start: int = 0) -> list[GameRow]:
+                   agent_factory: Callable[[str], object] | None = None, start: int = 0,
+                   placement: str = "uniform") -> list[GameRow]:
     """``config`` tahtalarında ``agent_names`` ajanlarını ``n_games`` oyunda çalıştırır.
 
     ``agent_names`` kayıtlı adlar ya da ``AgentSpec`` tanımlarıdır. ``start`` verilirse
     ``start``. tahtadan başlanır (paralel çalıştırmada her işçi bir dilimi oynar).
     ``record_dir`` ve ``record_games`` verilirse ilk ``record_games`` oyun JSON olarak kaydedilir.
+    ``placement``: tahta üretim yöntemi (``generator.PLACEMENT_METHODS``); projenin bütün deneyleri
+    ``"uniform"`` kullanır, ``"sequential"`` yalnızca DataGenetics karşılaştırması içindir.
     """
     factory = agent_factory or build_agent
+    place = PLACEMENT_METHODS[placement]
     agents = {spec_label(spec): factory(spec) for spec in agent_names}
     rows: list[GameRow] = []
     t0 = time.perf_counter()
     for index in range(start, start + n_games):
         seed = board_seed(base_seed, config, index)
-        placements = random_placements(config.size, config.ship_lengths, random.Random(seed))
+        placements = place(config.size, config.ship_lengths, random.Random(seed))
         for name, agent in agents.items():
             session = GameSession(agent, Board(config.size, placements), agent_seed=f"{seed}:{name}")
             result = session.run()
@@ -120,14 +124,16 @@ def run_experiment(config: GameConfig, agent_names: Sequence, n_games: int = 100
 
 
 def _run_chunk(args) -> list[GameRow]:
-    config_name, agents, start, count, base_seed = args
+    config_name, agents, start, count, base_seed, placement = args
     from .config import get_config
-    return run_experiment(get_config(config_name), agents, n_games=count, base_seed=base_seed, start=start)
+    return run_experiment(get_config(config_name), agents, n_games=count, base_seed=base_seed, start=start,
+                          placement=placement)
 
 
 def run_experiment_parallel(config: GameConfig, agent_names: Sequence, n_games: int = 1000,
                             base_seed: int = DEFAULT_BASE_SEED, workers: int | None = None,
-                            chunk_size: int | None = None, progress: bool = False) -> list[GameRow]:
+                            chunk_size: int | None = None, progress: bool = False,
+                            start: int = 0, placement: str = "uniform") -> list[GameRow]:
     """``run_experiment`` ile aynı sonucu, oyunları işlemcilere bölerek daha hızlı üretir.
 
     Her oyunun tahtası ve ajan tohumu oyun numarasından türediği için sonuçlar sıralı
@@ -139,7 +145,7 @@ def run_experiment_parallel(config: GameConfig, agent_names: Sequence, n_games: 
 
     workers = workers or max(1, (os.cpu_count() or 2) - 1)
     chunk_size = chunk_size or max(1, math.ceil(n_games / (workers * 4)))
-    jobs = [(config.name, list(agent_names), s, min(chunk_size, n_games - s), base_seed)
+    jobs = [(config.name, list(agent_names), start + s, min(chunk_size, n_games - s), base_seed, placement)
             for s in range(0, n_games, chunk_size)]
     rows: list[GameRow] = []
     t0 = time.perf_counter()

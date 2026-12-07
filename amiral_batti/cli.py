@@ -27,7 +27,7 @@ from .observation import Observation
 from .probability import NoConsistentLayoutError, cell_probabilities
 from .recording import GameRecord, GameReplayer
 from .render import LEGEND, render_observation
-from .utils import ensure_utf8_output
+from .utils import ensure_utf8_output, fmt_int
 
 
 def cmd_play(args: argparse.Namespace) -> int:
@@ -92,8 +92,8 @@ def cmd_csp(args: argparse.Namespace) -> int:
     except NoConsistentLayoutError as error:
         print(f"\n{error}")
         return 1
-    print(f"\nGözlemlerle tutarlı yerleşim sayısı: {pmap.total:,} "
-          f"({solver.stats.nodes:,} düğüm, {solver.stats.elapsed_ms:.1f} ms)")
+    print(f"\nGözlemlerle tutarlı yerleşim sayısı: {fmt_int(pmap.total)} "
+          f"({fmt_int(solver.stats.nodes)} düğüm, {solver.stats.elapsed_ms:.1f} ms)")
     print("\nHücre olasılıkları (ateş edilmiş hücreler sembolle gösterilir):")
     print(pmap.to_text(obs))
     best = pmap.most_likely_cells(exclude=obs.shot_cells)

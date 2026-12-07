@@ -10,21 +10,43 @@ olasılığını örneklerdeki oranla tahmin eder::
     P̂(h) = (h hücresinde gemi olan örnek sayısı) / N        standart hata ≈ √(p(1−p)/N)
 
 Önemli olan örneklerin gerçekten düzgün dağılımlı olmasıdır. Rastgele sıralı geri izleme bunu
-SAĞLAMAZ (az çözümlü dallar fazla seçilir). Bu modül iki kesin yöntem kullanır:
+SAĞLAMAZ (az çözümlü dallar fazla seçilir). Bu modül kesin (tam düzgün) bir yöntem kullanır:
 
 1. **Aktif isabet yoksa: reddetmeli örnekleme.** Her gemi kendi alanından (K1, K3, K4, K6
    uygulanmış konumlar) bağımsız ve eşit olasılıkla seçilir; gemiler çakışırsa (K2) örnek atılır.
    Kabul edilen örnekler tutarlı yerleşimler üzerinde tam olarak düzgündür.
 
-2. **Aktif isabet varsa: çapalı reddetmeli örnekleme.** Rastgele seçilen yerleşimlerin isabeti
-   kaplama şansı düşük olduğundan önce bir "çapa" isabet ``h`` seçilir (en az konumla kaplanan
-   isabet). Her tutarlı yerleşimde ``h``'yi tam olarak BİR gemi kaplar (gemiler çakışamaz).
-   Öneri: ``h``'yi kaplayabilen gemilerden biri (``i``) eşit olasılıkla seçilir, ``h``'yi kaplayan
-   konumlarından biri eşit olasılıkla seçilir, diğer gemiler kendi alanlarından eşit olasılıkla
-   seçilir. Bir yerleşimin bu öneriyle üretilme olasılığı ``|D_i| / |D_i^h|`` ile orantılıdır
-   (``D_i^h``: ``i``'nin ``h``'yi kaplayan konumları). Bu yüzden öneri, ``(|D_i^h|/|D_i|) / max``
-   olasılıkla kabul edilir; çarpım her yerleşim için sabit olur, yani kabul edilen örnekler yine
-   **tam olarak düzgündür**. Kalan isabetlerin kaplanması (K5) ve çakışmama (K2) ayrıca denetlenir.
+2. **Aktif isabet varsa: isabet kapsamalı reddetmeli örnekleme** (12. hafta öncesi iyileştirme;
+   önceki "çapalı" yöntemin yerini aldı, aşağıya bakın). Her tutarlı yerleşim iki parçaya tek
+   biçimde ayrılır: isabetlere değen gemiler (**kapsama**: isabetlerin hepsini kaplayan, çakışmayan
+   konumlar) ve isabetlere değmeyen **serbest** gemiler. Önce bütün kapsamalar sayılır (isabetleri
+   en az konumla kaplanandan başlayarak sırayla kaplayan küçük bir arama). Sonra:
+
+   * bir kapsama ``π``, serbest gemilerinin alan boyutlarının çarpımı ``B(π) = Π |D_j'|`` ile
+     orantılı olasılıkla seçilir (``D_j'``: ``j``'nin isabetlere değmeyen konumları),
+   * serbest gemiler ``D_j'``'den bağımsız ve eşit olasılıkla seçilir; çakışma varsa örnek atılır.
+
+   Bir yerleşimin üretilme olasılığı ``B(π)/ΣB · Π 1/|D_j'| = 1/ΣB`` olur: bütün tutarlı
+   yerleşimler için aynıdır, yani kabul edilen örnekler **tam olarak düzgündür**. Kabul oranı
+   yalnızca serbest gemilerin çakışma oranına bağlıdır (10x10'da isabet sayısına göre ortalama
+   %57–72), isabet sayısıyla düşmez.
+
+   Kapsama sayısı ``max_covers``'ı aşacaksa (çok sayıda dağınık isabet) isabetlerin yalnızca bir
+   kısmı (``H1``) bu yolla kaplanır; kalanların kaplanması (K5) örnekten sonra denetlenir. Ayrıştırma
+   her ``H1`` için geçerli olduğundan örnekler yine tam düzgündür (testlerde sınırın her değeri için
+   sınanır). Bu durumda kabul oranı düşer. Ajanın gerçek 10x10 oyunlarında bu nadirdir: 4–5 aktif
+   isabetli birkaç turda olur (ana deneyin ilk 100 oyununda 962 isabetli Monte Carlo turunun 4'ü),
+   kabul oranı %14–29'a iner ve 1.000 örnek yine çekilir (``results/sampler_comparison.md``). En
+   kötü durum yapaydır: yalnızca iki ıskalamayla beş ayrı gemiye birer isabet varken kabul %0,4.
+   İnsan gibi rastgele atışlarla kurulan 300 durumda da her seferinde 1.000 örneğe ulaşıldı. Yeterli
+   örnek çıkmazsa ajan son çare yöntemine geçer.
+
+**Neden değişti?** Önceki yöntem yalnızca bir "çapa" isabeti garanti ediyor, kalan isabetlerin
+rastlantıyla kaplanmasını bekliyordu. 10x10 oyunlarında kabul oranı aktif isabet sayısıyla hızla
+düştü (1 isabet %36, 3 isabet %14, 5 ve üstü %0,6); bazı turlarda 1.000 örneğe ulaşılamadı ya da
+yaklaşık yönteme düşüldü. İsabet kapsamalı yöntemde kabul oranı isabet sayısına göre ortalama %57–72,
+harita 1,3 (1 isabet) ile 23 kat (5 ve üstü) hızlı ve istenen örnek sayısına her turda ulaşılıyor
+(``results/sampler_comparison.md``).
 
 Doğruluk testleri: ``tests/test_sampling.py`` ve ``experiments/compare_exact_vs_sampling.py``.
 """
@@ -33,6 +55,7 @@ from __future__ import annotations
 
 import random
 import time
+from bisect import bisect_right
 from collections import Counter
 from dataclasses import dataclass
 
@@ -44,12 +67,25 @@ from .probability import ProbabilityMap
 DEFAULT_ATTEMPTS_PER_SAMPLE = 200
 """Varsayılan deneme bütçesi: istenen her örnek için en fazla bu kadar deneme."""
 
+DEFAULT_MAX_COVERS = 20_000
+"""Sayılacak en fazla kapsama; aşılacaksa kalan isabetler örnekten sonra denetlenir."""
+
 
 def _mask(cells, n: int) -> int:
     mask = 0
     for r, c in cells:
         mask |= 1 << (r * n + c)
     return mask
+
+
+def _bits(mask: int) -> list[int]:
+    """Bir maskedeki tek bitler (``1 << k`` biçiminde), küçükten büyüğe."""
+    out = []
+    while mask:
+        bit = mask & -mask
+        out.append(bit)
+        mask ^= bit
+    return out
 
 
 @dataclass
@@ -67,73 +103,97 @@ class ConsistentLayoutSampler:
     """Bir CSP'nin çözümlerinden (tutarlı filo yerleşimleri) düzgün rastgele örnek üretir."""
 
     def __init__(self, csp: BattleshipCSP, rng: random.Random | None = None,
-                 seed: int | str | None = None):
+                 seed: int | str | None = None, max_covers: int = DEFAULT_MAX_COVERS):
         self.csp = csp
         self.rng = rng if rng is not None else random.Random(seed)
         self.stats = SamplerStats()
         n = csp.board_size
         self._n = n
-        self._k = len(csp.variables)
+        k = self._k = len(csp.variables)
         self._placements: list[list[Placement]] = [list(csp.domains[var]) for var in csp.variables]
-        self._masks: list[list[int]] = [[_mask(p.cells, n) for p in items] for items in self._placements]
-        self._hits = _mask(csp.active_hits, n)
-        self.feasible = all(self._masks)
-        self.anchor = None
-        if self._hits and self.feasible:
-            best = None
-            for cell in sorted(csp.active_hits):
-                bit = 1 << (cell[0] * n + cell[1])
-                covering = sum(1 for masks in self._masks for m in masks if m & bit)
-                if best is None or covering < best[0]:
-                    best = (covering, cell, bit)
-            _, self.anchor, bit = best
-            self._anchor_idx = [[j for j, m in enumerate(masks) if m & bit] for masks in self._masks]
-            self._eligible = [i for i in range(self._k) if self._anchor_idx[i]]
-            self._ratio = [len(self._anchor_idx[i]) / len(self._masks[i]) for i in range(self._k)]
-            if self._eligible:
-                self._max_ratio = max(self._ratio[i] for i in self._eligible)
-            else:
-                self.feasible = False
+        masks = self._masks = [[_mask(p.cells, n) for p in items] for items in self._placements]
+        hits = _mask(csp.active_hits, n)
+
+        covers, handled = self._enumerate_covers(hits, max_covers)
+        self.num_covers = len(covers)
+        """Sayılan kapsama sayısı (isabet yoksa 1: boş kapsama)."""
+        self.covered_hits = bin(handled).count("1")
+        """Kapsamayla kesin olarak kaplanan isabet sayısı; kalanlar örnekten sonra denetlenir."""
+        self._unhandled_hits = hits & ~handled
+        self._free = [[j for j, m in enumerate(ms) if not m & handled] for ms in masks]
+        sizes = [len(items) for items in self._free]
+        self._covers: list[tuple[tuple[int, ...], int, tuple[int, ...]]] = []
+        self._cumulative: list[int] = []
+        total = 0
+        for assign, used in covers:
+            free = tuple(i for i in range(k) if assign[i] < 0)
+            weight = 1
+            for i in free:
+                weight *= sizes[i]
+            if weight:
+                total += weight
+                self._cumulative.append(total)
+                self._covers.append((assign, used, free))
+        self._total_weight = total
+        self.feasible = total > 0
+
+    # ------------------------------------------------------------------ kapsamalar
+    def _enumerate_covers(self, hits: int, limit: int) -> tuple[list[tuple[tuple[int, ...], int]], int]:
+        """Aktif isabetleri kaplayan bütün (gemi -> konum) kısmi atamaları.
+
+        İsabetler en az konumla kaplanandan başlayarak sırayla işlenir; sıradaki isabet henüz
+        kaplanmadıysa onu kaplayabilecek her (atanmamış gemi, konum) için dal açılır. Her kapsama
+        tam bir kez üretilir (bir isabeti kaplayan gemi tektir). Bir sonraki isabetle kapsama sayısı
+        ``limit``'i aşacaksa durulur; o ana kadar kaplanan isabetler ``handled`` maskesinde döner.
+        """
+        k, masks = self._k, self._masks
+        level: list[tuple[tuple[int, ...], int]] = [((-1,) * k, 0)]
+        handled = 0
+        if not hits:
+            return level, handled
+        # Her isabeti kaplayan (gemi, konum indeksi, maske) seçenekleri bir kez çıkarılır; dallanmada
+        # yalnızca bunlar taranır (bütün alanları her kısmi atama için yeniden taramaktan ~20 kat hızlı).
+        options = {bit: [(i, j, m) for i in range(k) for j, m in enumerate(masks[i]) if m & bit]
+                   for bit in _bits(hits)}
+        for bit in sorted(options, key=lambda bit: (len(options[bit]), bit)):
+            covering = options[bit]
+            following: list[tuple[tuple[int, ...], int]] = []
+            for assign, used in level:
+                if used & bit:                                  # bu isabet zaten kaplanmış
+                    following.append((assign, used))
+                    continue
+                for i, j, m in covering:
+                    if assign[i] < 0 and not m & used:
+                        new_assign = list(assign)
+                        new_assign[i] = j
+                        following.append((tuple(new_assign), used | m))
+                if len(following) > limit:
+                    return level, handled
+            level = following
+            handled |= bit
+        return level, handled
 
     # ------------------------------------------------------------------ tek deneme
     def _attempt(self) -> tuple[int, ...] | None:
         """Bir öneri üretir; kabul edilirse her geminin konum indeksini, değilse None döndürür."""
         rng = self.rng
-        masks = self._masks
-        k = self._k
-        choice = [0] * k
-        if self.anchor is None:
-            used = 0
-            for i in range(k):
-                ms = masks[i]
-                j = rng.randrange(len(ms))
-                m = ms[j]
-                if m & used:
-                    return None
-                used |= m
-                choice[i] = j
-            return tuple(choice)
-
-        a = self._eligible[rng.randrange(len(self._eligible))]
-        ratio = self._ratio[a]
-        if ratio < self._max_ratio and rng.random() * self._max_ratio >= ratio:
-            return None                                   # düzgünlüğü sağlayan kabul/ret adımı
-        idx = self._anchor_idx[a]
-        j = idx[rng.randrange(len(idx))]
-        choice[a] = j
-        used = masks[a][j]
-        for i in range(k):
-            if i == a:
-                continue
-            ms = masks[i]
-            j = rng.randrange(len(ms))
-            m = ms[j]
+        covers = self._covers
+        if len(covers) == 1:
+            assign, used, free = covers[0]
+        else:                                                   # B(π) ile orantılı seçim
+            assign, used, free = covers[bisect_right(self._cumulative, rng.randrange(self._total_weight))]
+        choice = list(assign)
+        masks, free_items = self._masks, self._free
+        for i in free:
+            items = free_items[i]
+            j = items[rng.randrange(len(items))]
+            m = masks[i][j]
             if m & used:
-                return None                               # K2: çakışma
+                return None                                     # K2: çakışma
             used |= m
             choice[i] = j
-        if self._hits & ~used:
-            return None                                   # K5: kaplanmayan isabet
+        if self._unhandled_hits & ~used:
+            return None                                         # K5: kaplanmayan isabet
         return tuple(choice)
 
     # ------------------------------------------------------------------ genel arayüz
@@ -185,4 +245,5 @@ def monte_carlo_map(obs: Observation, n_samples: int = 1000, seed: int | str | N
     return sampler.probability_map(n_samples, max_attempts), sampler.stats
 
 
-__all__ = ["ConsistentLayoutSampler", "SamplerStats", "monte_carlo_map", "DEFAULT_ATTEMPTS_PER_SAMPLE"]
+__all__ = ["ConsistentLayoutSampler", "SamplerStats", "monte_carlo_map", "DEFAULT_ATTEMPTS_PER_SAMPLE",
+           "DEFAULT_MAX_COVERS"]

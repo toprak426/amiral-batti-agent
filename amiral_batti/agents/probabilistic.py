@@ -38,6 +38,7 @@ from ..csp import BacktrackingSolver, BattleshipCSP
 from ..observation import Observation
 from ..probability import NoConsistentLayoutError, ProbabilityMap
 from ..sampling import ConsistentLayoutSampler, SamplerStats
+from ..utils import fmt_int
 from .base import Agent
 
 EXACT = "exact"
@@ -97,9 +98,9 @@ class ProbabilisticAgent(Agent):
             return "-"
         text = METHOD_LABELS[self.last_method]
         if self.last_map is not None and self.last_method == EXACT:
-            text += f", {self.last_map.total:,} yerleşim".replace(",", ".")
+            text += f", {fmt_int(self.last_map.total)} yerleşim"
         elif self.last_map is not None and self.last_method == MONTE_CARLO:
-            text += f", {self.last_map.total:,} örnek".replace(",", ".")
+            text += f", {fmt_int(self.last_map.total)} örnek"
         return text
 
     def reset(self, observation: Observation, seed: int | str | None = None) -> None:

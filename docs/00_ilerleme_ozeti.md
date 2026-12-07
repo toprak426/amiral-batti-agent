@@ -28,6 +28,28 @@ anlatabilir.
 | **Recep Eray Genç** | ✅ Hunt-target'a dama deseni (parite) varyantı eklendi ve normal hâliyle karşılaştırıldı → `amiral_batti/agents/hunt_target.py`, `results/baseline_summary.md` | ✅ İki ajanın ayrı tahtalarda aynı anda (sırayla) oynadığı **ikili karşılaştırma (maç) modu**; rövanşlı kazanma oranı → `amiral_batti/match.py`, `python -m amiral_batti match`, demoda "İki ajan yarışı" | ✅ Bütün ajanlar üç tahtada 1.000'er oyunluk **ana deneyde**; atış, karar süresi ve kazanma oranları kaydedildi → `experiments/run_main_experiment.py`, `results/main_games.csv`, `results/main_summary.md` |
 | **Bertuğ Has** | ✅ **Üst sınır (oracle) ajanı**: ilk isabette geminin tamamı açıklanır; baseline'larla karşılaştırıldı → `amiral_batti/agents/oracle.py`, `results/main_summary.md` | ✅ Ara sonuçlar toplanıp ilerleme özeti hazırlandı (bu belge); ajanların en çok zorlandığı tahtalar incelendi → `experiments/analyze_hard_boards.py`, `results/hard_boards.md` | ✅ Ana deney tabloları ve grafikleri: atış sayısı dağılımı, karar süresi, kazanma oranı → `experiments/plot_main_results.py`, `results/figures/ana_*.png`, `docs/08_ana_deney_sonuclari.md` |
 
+### 1.3 Ana deneyden sonra yapılan düzeltmeler (12. hafta öncesi)
+
+12. haftanın rapor ve video işlerine geçmeden önce ana deneyde görülen zayıf noktalar ele alındı
+(sorumlu: Emir Mutlu; ayrıntı `docs/04` §7):
+
+- ✅ **Monte Carlo örnekleyicisi yenilendi:** ilk sürümde aktif isabet sayısı arttıkça kabul oranı
+  çöküyor, bazı turlarda istenen örnek sayısına ulaşılamıyordu. Yeni "isabet kapsamalı" yöntem yine
+  tam düzgün; kabul oranı isabet sayısıyla düşmüyor, 10×10'da karar süresi atış başına 20,3'ten
+  17,1 ms'ye indi → `amiral_batti/sampling.py`, `docs/03` §6, `results/sampler_comparison.md`.
+  Etkilenen bütün deneyler yeniden çalıştırıldı (6×6 sonuçları değişmedi; orada her tur tam sayım).
+- ✅ **DataGenetics ile aynı ortamda karşılaştırma:** makalenin olasılık yoğunluğu yöntemi ajan olarak
+  eklendi (`datagenetics`) ve olasılıksal ajanla aynı 3.000'er tahtada oynatıldı. Atış sayısı neredeyse
+  aynı (yalnızca 8×8'de ajanımız 0,3 atış iyi); makaledeki medyan 42 bizim ortamımızda bu yöntemle de
+  çıkmıyor (44) → `experiments/datagenetics_comparison.py`, `results/datagenetics_comparison.md`.
+- ✅ **Açgözlü kurala iki iyileştirme denendi** (küçük gemi ağırlıklı arama, iki adım ileri bakış);
+  ikisi de anlamlı kazanç vermedi, benimsenmedi. Ağırlıklandırma en iyi hâlinde −0,43 ± 0,51 atış;
+  her turda ileri bakış ajanı 3,1 atış kötüleştirdi → `experiments/search_rule_trials.py`,
+  `results/search_rule_trials.md`.
+- ✅ **Küçük hatalar:** demoda ve komut satırında binlik ayırıcı, hücre listesindeki virgülleri de
+  noktaya çeviriyordu ("E4, D5" → "E4. D5"); boş tahtanın ısı haritası ajanın kullandığı haritadan
+  farklı (daha az örnekli) hesaplanıyordu; tahta üretimi açıklamasındaki bir yanlış düzeltildi.
+
 Proje önerisindeki çalışma planına göre: **6.–11. haftalar ✅** (oyun ortamı ve tahta üretimi,
 baseline'lar, CSP ve tam sayım, olasılıksal ajan, Monte Carlo ve oracle, bütün ajanların 3 tahtada
 1.000'er oyunluk karşılaştırması). 12. haftanın grafik ve demo işleri de büyük ölçüde hazır. Sıradaki
@@ -47,7 +69,7 @@ iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
    "büyük tahtada tam arama imkânsız" sonucunun bizdeki karşılığı.
 5. **Öneri örneği çalışıyor:** D4 isabet, C4 ve D3 ıskalama → 4.266 yerleşim, E4 = D5 = 0,575;
    F4 de ıskalama olunca D5 = 0,70 > E4 = 0,45 (`results/figures/olasilik_haritalari_6x6.png`).
-6. **Kalite:** 182 otomatik test; CSP çözücü kaba kuvvet sayımıyla, Monte Carlo örnekleyici tam
+6. **Kalite:** 191 otomatik test; CSP çözücü kaba kuvvet sayımıyla, Monte Carlo örnekleyici tam
    sayımla tutarlı (düzgünlük testi geçiyor, N = 1.000'de en büyük hata ~0,025).
 7. **Ana deney (6 ajan × 3 tahta × 1.000 oyun, aynı tahtalar):** olasılıksal ajan bütün tahtalarda
    en güçlü baseline'ı geçiyor ve fark tahta büyüdükçe artıyor:
@@ -55,19 +77,23 @@ iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
    | | 6×6 | 8×8 | 10×10 |
    |---|---:|---:|---:|
    | En güçlü baseline | 20,22 | 35,48 | 53,73 |
-   | **Olasılıksal ajan** | **18,03** (−%10,8) | **29,36** (−%17,3) | **45,38** (−%15,5) |
+   | **Olasılıksal ajan** | **18,03** (−%10,8) | **29,06** (−%18,1) | **45,01** (−%16,2) |
    | Oracle (üst sınır) | 16,54 | 27,36 | 42,48 |
-   | Kapatılan fark (baseline → oracle) | %60 | %75 | %74 |
-   | Maç kazanma oranı (olasılıksal vs en güçlü baseline) | 0,65 | 0,77 | 0,74 |
+   | Kapatılan fark (baseline → oracle) | %60 | %79 | %78 |
+   | Maç kazanma oranı (olasılıksal vs en güçlü baseline) | 0,65 | 0,78 | 0,75 |
 
    Ayrıntı ve grafikler: `docs/08_ana_deney_sonuclari.md`.
-8. **Monte Carlo:** 10×10'da 1.000 örnek ~6–16 ms; örnek sayısı (25–2.000) atış sayısını neredeyse
-   etkilemiyor, N = 1.000 doğruluk için seçildi (`docs/04` §6). 10×10'da kararların %44'ü Monte Carlo,
-   %56'sı tam sayımla veriliyor.
+8. **Monte Carlo:** 10×10'da 1.000 örnekli harita ~4–6 ms; örnek sayısı (25–2.000) atış sayısını
+   neredeyse etkilemiyor, N = 1.000 doğruluk için seçildi (`docs/04` §6). 10×10'da kararların %45'i
+   Monte Carlo, %55'i tam sayımla veriliyor; son çare yöntemine hiç düşülmüyor.
 9. **Zor tahtalar:** zorluk tahtadan çok arama yolundan geliyor; kenara yerleşmiş gemiler ajanı
    zorluyor, en uzun oyunlarda zaman hep son kalan 2'lik gemiyi ararken kaybediliyor (`docs/08` §5).
-10. **Dikkat:** DataGenetics'in olasılık yoğunluğu yöntemi medyan 42; bizim olasılıksal ajan medyan 45
-    (oracle 42). Bu fark 12. hafta hata analizinde incelenecek; sunumda dürüstçe belirtin.
+10. **Dikkat (DataGenetics):** makale olasılık yoğunluğu yöntemi için medyan 42 bildiriyor; bizim ajanımız
+    medyan 44 (oracle 42). Makalenin yöntemi aynı ortamda oynatıldığında o da medyan 44 veriyor ve
+    ortalamada ajanımızla aynı (yalnızca 8×8'de ajanımız 0,3 atış iyi). Yani fark yöntemden değil
+    ortamdan geliyor. Sunumda şunu da dürüstçe söyleyin: atış sayısında tam olasılık hesabımız, gemileri
+    ayrı sayan çok daha ucuz yöntemden belirgin biçimde iyi değil; farkı olasılıkların doğruluğunda
+    (`docs/04` §7).
 
 ## 3. Sunum akışı önerisi (~15 dk)
 

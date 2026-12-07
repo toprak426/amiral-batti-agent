@@ -1,7 +1,7 @@
 {
   "format": "amiral-batti-kayit",
   "version": 1,
-  "created_at": "2026-12-06T23:47:33+00:00",
+  "created_at": "2026-12-07T01:27:23+00:00",
   "config": "10x10",
   "board_size": 10,
   "ship_lengths": [
@@ -47,43 +47,43 @@
       "cell": "F6",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.0309
+      "time_ms": 0.0296
     },
     {
       "cell": "E5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 7.2392
+      "time_ms": 7.1598
     },
     {
       "cell": "H4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 7.1398
+      "time_ms": 6.8357
     },
     {
       "cell": "G3",
       "result": "miss",
       "sunk": null,
-      "time_ms": 7.0821
+      "time_ms": 7.1129
     },
     {
       "cell": "D4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 7.2554
+      "time_ms": 7.0305
     },
     {
       "cell": "G7",
       "result": "hit",
       "sunk": null,
-      "time_ms": 7.1001
+      "time_ms": 6.9452
     },
     {
       "cell": "G6",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.0009
+      "time_ms": 0.0008
     },
     {
       "cell": "G8",
@@ -95,7 +95,7 @@
       "cell": "G9",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.0004
+      "time_ms": 0.0003
     },
     {
       "cell": "G10",
@@ -111,37 +111,37 @@
       "cell": "D7",
       "result": "miss",
       "sunk": null,
-      "time_ms": 4.4941
+      "time_ms": 4.5334
     },
     {
       "cell": "C3",
       "result": "miss",
       "sunk": null,
-      "time_ms": 4.3749
+      "time_ms": 4.3627
     },
     {
       "cell": "F2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 4.3542
+      "time_ms": 4.3549
     },
     {
       "cell": "C8",
       "result": "miss",
       "sunk": null,
-      "time_ms": 4.3722
+      "time_ms": 4.4438
     },
     {
       "cell": "I5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 4.2455
+      "time_ms": 4.2613
     },
     {
       "cell": "B6",
       "result": "hit",
       "sunk": null,
-      "time_ms": 4.4672
+      "time_ms": 4.4593
     },
     {
       "cell": "B7",
@@ -151,61 +151,61 @@
         "length": 2,
         "orientation": "V"
       },
-      "time_ms": 0.0011
+      "time_ms": 0.001
     },
     {
       "cell": "E1",
       "result": "miss",
       "sunk": null,
-      "time_ms": 236.1737
+      "time_ms": 238.689
     },
     {
       "cell": "A5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 189.2568
+      "time_ms": 194.9151
     },
     {
       "cell": "B2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 148.9168
+      "time_ms": 147.4144
     },
     {
       "cell": "E9",
       "result": "miss",
       "sunk": null,
-      "time_ms": 114.2887
+      "time_ms": 113.3744
     },
     {
       "cell": "J6",
       "result": "miss",
       "sunk": null,
-      "time_ms": 87.7185
+      "time_ms": 86.5197
     },
     {
       "cell": "D10",
       "result": "miss",
       "sunk": null,
-      "time_ms": 66.4167
+      "time_ms": 65.6535
     },
     {
       "cell": "H7",
       "result": "miss",
       "sunk": null,
-      "time_ms": 51.0721
+      "time_ms": 48.1213
     },
     {
       "cell": "A9",
       "result": "hit",
       "sunk": null,
-      "time_ms": 36.7376
+      "time_ms": 35.4378
     },
     {
       "cell": "A7",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.001
+      "time_ms": 0.0011
     },
     {
       "cell": "A8",
@@ -221,25 +221,25 @@
         "length": 4,
         "orientation": "V"
       },
-      "time_ms": 0.0005
+      "time_ms": 0.0006
     },
     {
       "cell": "J3",
       "result": "miss",
       "sunk": null,
-      "time_ms": 2.3229
+      "time_ms": 2.3874
     },
     {
       "cell": "H1",
       "result": "hit",
       "sunk": null,
-      "time_ms": 1.9425
+      "time_ms": 1.9953
     },
     {
       "cell": "F1",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.0006
+      "time_ms": 0.0008
     },
     {
       "cell": "G1",
@@ -255,91 +255,91 @@
       "cell": "I2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2953
+      "time_ms": 0.3128
     },
     {
       "cell": "I8",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2839
+      "time_ms": 0.2816
     },
     {
       "cell": "C5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2686
+      "time_ms": 0.268
     },
     {
       "cell": "F8",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2592
+      "time_ms": 0.2613
     },
     {
       "cell": "J9",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2494
+      "time_ms": 0.254
     },
     {
       "cell": "A2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2436
+      "time_ms": 0.2465
     },
     {
       "cell": "H10",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2398
+      "time_ms": 0.2438
     },
     {
       "cell": "F4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2326
+      "time_ms": 0.2397
     },
     {
       "cell": "D2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2269
+      "time_ms": 0.2305
     },
     {
       "cell": "B1",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2262
+      "time_ms": 0.2242
     },
     {
       "cell": "B4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2189
+      "time_ms": 0.2202
     },
     {
       "cell": "E6",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2177
+      "time_ms": 0.2141
     },
     {
       "cell": "E3",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.2055
+      "time_ms": 0.2099
     },
     {
       "cell": "B9",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.2003
+      "time_ms": 0.2023
     },
     {
       "cell": "B8",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.0005
+      "time_ms": 0.0006
     },
     {
       "cell": "B10",
@@ -349,7 +349,7 @@
         "length": 3,
         "orientation": "V"
       },
-      "time_ms": 0.0005
+      "time_ms": 0.0006
     }
   ],
   "metadata": {}

@@ -12,7 +12,9 @@ ajan arama, kısıt tatmini ve olasılıksal çıkarımla karar verir.
 > **Durum:** görev planının 6.–11. haftaları tamamlandı: oyun ortamı, baseline ajanlar, CSP modeli ve
 > geri izlemeli çözücü, **olasılıksal ajan** (tam sayım + düzgün Monte Carlo örnekleme), **oracle**,
 > iki ajanın yarıştığı maç modu, bütün ajanların 3 tahtada 1.000'er oyunluk **ana deneyi** ve
-> ajana karşı oynanabilen demo. Sıradaki iş rapor ve demo videosu (12. hafta), ardından sunum (13.–14. hafta). Ayrıntı ve görev
+> ajana karşı oynanabilen demo. Ana deneyden sonra Monte Carlo örnekleyicisi yenilendi, ajan DataGenetics'in
+> yöntemiyle aynı ortamda karşılaştırıldı ve deneyler yeniden çalıştırıldı ([docs/04 §7](docs/04_olasilik_yontemi.md)).
+> Sıradaki iş rapor ve demo videosu (12. hafta), ardından sunum (13.–14. hafta). Ayrıntı ve görev
 > eşlemesi: [docs/00_ilerleme_ozeti.md](docs/00_ilerleme_ozeti.md)
 
 ## Hızlı başlangıç
@@ -22,7 +24,7 @@ python -m venv .venv
 .venv\Scripts\activate                 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m pytest                       # 182 test (~2–3 dk)
+python -m pytest                       # 191 test (~2–3 dk)
 streamlit run app/streamlit_app.py     # demo: canlı oyun, ajana karşı oyna, iki ajan yarışı
 ```
 
@@ -44,6 +46,9 @@ python experiments/plot_main_results.py        # results/figures/ana_*.png
 python experiments/analyze_hard_boards.py      # en çok zorlanılan tahtalar -> results/hard_boards.md
 python experiments/sample_size_study.py        # Monte Carlo örnek sayısının etkisi
 python experiments/compare_exact_vs_sampling.py  # 6x6'da Monte Carlo ile tam sayımın karşılaştırması
+python experiments/compare_samplers.py         # Monte Carlo örnekleyicisi: eski ve yeni yöntem
+python experiments/datagenetics_comparison.py  # DataGenetics olasılık yoğunluğu ile aynı ortamda
+python experiments/search_rule_trials.py       # açgözlü kurala denenen iyileştirmeler (benimsenmedi)
 python experiments/solver_timing.py            # çözücünün tahta boyutuna göre süresi
 python experiments/run_baselines.py            # baseline'lar (6.–8. hafta)
 python experiments/count_layouts.py            # tutarlı yerleşim sayıları
@@ -56,14 +61,17 @@ Ana deney: oyunu bitirmek için ortalama atış (1.000 oyun, bütün ajanlar ayn
 | Tahta | Rastgele | Hunt-target (klasik) | + dama deseni | + dama + batan gemi | **Olasılıksal ajan** | Oracle (üst sınır) |
 |---|---:|---:|---:|---:|---:|---:|
 | 6×6 (3, 2, 2) | 32,3 | 24,0 | 22,2 | 20,2 | **18,0** | 16,5 |
-| 8×8 (4, 3, 3, 2) | 60,0 | 42,2 | 39,7 | 35,5 | **29,4** | 27,4 |
-| 10×10 (5, 4, 3, 3, 2) | 95,3 | 66,2 | 60,5 | 53,7 | **45,4** | 42,5 |
+| 8×8 (4, 3, 3, 2) | 60,0 | 42,2 | 39,7 | 35,5 | **29,1** | 27,4 |
+| 10×10 (5, 4, 3, 3, 2) | 95,3 | 66,2 | 60,5 | 53,7 | **45,0** | 42,5 |
 
-- Olasılıksal ajan en güçlü baseline'dan 6×6'da %10,8, 8×8'de %17,3, 10×10'da %15,5 daha az atış
-  yapıyor; en güçlü baseline ile oracle arasındaki farkın %60 / %75 / %74'ünü kapatıyor.
-- Maçlarda (iki ajan ayrı tahtalarda sırayla, rövanşlı) en güçlü baseline'ı %65 / %77 / %74 oranında yeniyor.
+- Olasılıksal ajan en güçlü baseline'dan 6×6'da %10,8, 8×8'de %18,1, 10×10'da %16,2 daha az atış
+  yapıyor; en güçlü baseline ile oracle arasındaki farkın %60 / %79 / %78'ini kapatıyor.
+- Maçlarda (iki ajan ayrı tahtalarda sırayla, rövanşlı) en güçlü baseline'ı %65 / %78 / %75 oranında yeniyor.
 - 10×10'da rastgele ajanın medyanı 97; DataGenetics analiziyle aynı. Boş tahtada tutarlı yerleşim
   sayısı 6×6'da 56.824, 8×8'de 19.999.324, 10×10'da ≈ 15 milyar; bu yüzden büyük tahtada Monte Carlo.
+- DataGenetics'in olasılık yoğunluğu yöntemi (gemiler ayrı sayılır) aynı tahtalarda oynatıldığında atış
+  sayısı ajanımızla neredeyse aynı: 10×10'da 44,87'ye karşı 44,92, yalnızca 8×8'de ajanımız 0,3 atış
+  iyi. Ajanımızın farkı olasılıkların doğruluğunda ([docs/04 §7](docs/04_olasilik_yontemi.md)).
 
 Ayrıntı: [docs/08_ana_deney_sonuclari.md](docs/08_ana_deney_sonuclari.md) ·
 tablolar: [results/main_summary.md](results/main_summary.md)

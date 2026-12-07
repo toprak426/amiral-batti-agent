@@ -5,8 +5,10 @@ sığan bütün konumlardan biri eşit olasılıkla seçilir; gemiler çakışı
 reddedilip baştan denenir. Böylece kurallara uygun *bütün* filo yerleşimleri
 eşit olasılıkla üretilir (düzgün dağılım). Bu önemlidir, çünkü olasılıksal ajan
 da her geçerli yerleşimi eşit olası kabul eder; tahta üretimi bu varsayımla
-tutarlı olmalıdır. (Gemileri sırayla "boş yere" koymak ise büyük gemileri kenara
-iten, düzgün olmayan bir dağılım verir.)
+tutarlı olmalıdır. (Gemileri sırayla, her birini o an boş kalan konumlardan birine koymak ise
+düzgün olmayan bir dağılım verir: önce konan büyük gemi, diğerlerine ne kadar yer bıraktığına
+bakılmadan seçildiği için gemiler ortada daha sık olur. 10x10'da 40.000 tahtada ölçüldü: 5'lik
+geminin bütünüyle kenarda olma oranı düzgün üretimde %23,9, sıralı yerleştirmede %20,1.)
 
 Tekrarlanabilirlik: ``board_seed(taban_tohum, yapılandırma, i)`` her tahta için
 ``"2026:10x10:17"`` gibi bir metin tohumu üretir. Python'un ``random.Random``
@@ -47,6 +49,29 @@ def random_placements(size: int, ship_lengths, rng: random.Random,
         else:
             return chosen
     raise RuntimeError("Gemiler tahtaya yerleştirilemedi (tahta çok küçük olabilir).")
+
+
+def sequential_placements(size: int, ship_lengths, rng: random.Random) -> list[Placement]:
+    """Gemileri büyükten küçüğe sırayla, o an boş kalan konumlardan birine koyar (DÜZGÜN DEĞİL).
+
+    Pek çok Amiral Battı programının kullandığı yöntem.
+    Projede tahta üretimi için KULLANILMAZ; yalnızca DataGenetics karşılaştırmasında, tahta üretim
+    yönteminin sonuca etkisini ölçmek için vardır (``experiments/datagenetics_comparison.py``).
+    """
+    used: set[Cell] = set()
+    chosen: list[Placement] = []
+    for length in sorted(ship_lengths, reverse=True):
+        options = [p for p in all_placements(size, length) if used.isdisjoint(p.cells)]
+        if not options:
+            raise RuntimeError("Gemiler tahtaya yerleştirilemedi (tahta çok küçük olabilir).")
+        placement = rng.choice(options)
+        used.update(placement.cells)
+        chosen.append(placement)
+    return chosen
+
+
+PLACEMENT_METHODS = {"uniform": random_placements, "sequential": sequential_placements}
+"""Tahta üretim yöntemleri: ``uniform`` (projenin yöntemi) ve ``sequential`` (yalnızca karşılaştırma)."""
 
 
 def generate_board(config: GameConfig, seed: int | str | None = None,

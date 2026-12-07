@@ -16,7 +16,7 @@
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-python -m pytest                  # 182 test, ~2–3 dk
+python -m pytest                  # 191 test, ~2–3 dk
 ```
 
 ## 2. Modüller
@@ -33,7 +33,8 @@ amiral_batti/
 │   ├── random_agent.py RandomAgent
 │   ├── hunt_target.py  HuntTargetAgent (klasik, parity, batan gemi bilgisi)
 │   ├── probabilistic.py ProbabilisticAgent: tam sayım / Monte Carlo ile en olası hücreye ateş
-│   └── oracle.py       OracleAgent: üst sınır (ilk isabette gemi açıklanır)
+│   ├── oracle.py       OracleAgent: üst sınır (ilk isabette gemi açıklanır)
+│   └── density.py      DensityAgent: DataGenetics olasılık yoğunluğu (yalnızca karşılaştırma için)
 ├── csp/
 │   ├── model.py        BattleshipCSP: değişkenler, alanlar, K1–K6
 │   └── solver.py       BacktrackingSolver: bütün çözümler / sayım
@@ -95,11 +96,11 @@ ve deney betiğinde kullanılabilir hâle getirir. Oyun döngüsü ajanın geçe
 | `test_board.py` | Koordinatlar, yerleşim sayıları, çakışma/sığma, ıskalama-isabet-battı, tekrar atış |
 | `test_generator.py` | Kurallara uygunluk, aynı tohum = aynı tahta, düzgün dağılım (istatistiksel) |
 | `test_game.py` | Oyun döngüsü, gözlem güncellemesi, geçersiz hamlelerin reddi, oyunun bitmesi |
-| `test_agents.py` | Her baseline her tahtada 200 oyun hatasız; hunt-target davranışı; tekrarlanabilirlik |
+| `test_agents.py` | Her baseline her tahtada 200 oyun hatasız; hunt-target davranışı; tekrarlanabilirlik; DataGenetics ajanı her kararı yoğunlukla verir |
 | `test_csp.py` | Çözücü = kaba kuvvet; gerçek yerleşim her zaman çözümlerde; simetri kırma |
 | `test_probability.py` | Elle hesaplanan örnekler; olasılık toplamı; özel durumlar |
 | `test_probabilistic.py` | Olasılıksal ajan: her atış en olası hücre; isabetten sonra komşu; önbellek; büyük tahtada Monte Carlo + tam sayım; Monte Carlo kapalıyken yaklaşık yöntem; 6×6'da en güçlü baseline'dan iyi |
-| `test_sampling.py` | Örnekleyici: her örnek tutarlı; düzgün dağılım (çapalı örnekleme dahil); 6×6'da tam sonuca yakınlık |
+| `test_sampling.py` | Örnekleyici: her örnek tutarlı; düzgün dağılım (isabet kapsamalı örnekleme, kapsama sınırının her değeri dahil); çok isabetli gerçek bir durumda kabul oranı; 6×6'da tam sonuca yakınlık |
 | `test_oracle_match.py` | Oracle hedeflemede hiç ıskalamaz ve olasılıksal ajandan iyidir; maç modu sırayla oynar ve kuralı doğru uygular; paralel deney = sıralı deney |
 | `test_recording.py` | JSON gidiş-dönüş, tekrar oynatma, bozuk kaydın yakalanması |
 | `test_experiment.py` | Tekrarlanabilir eşleştirilmiş deney, kazanma oranı, özetler |
