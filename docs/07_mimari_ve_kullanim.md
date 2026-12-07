@@ -1,7 +1,10 @@
 # Yazılım mimarisi, geliştirme ortamı ve kullanım
 
-> Sorumlu: **Toprak Gürsoy** — 1. hafta: geliştirme ortamı ve oyun ortamının temeli ·
-> 2. hafta: ortak ajan yapısı, oyun döngüsü ve testler · 3. hafta: kayıt / tekrar oynatma ve Streamlit iskeleti
+> Sorumlu: **Toprak Gürsoy** — 6. hafta: geliştirme ortamı ve oyun ortamının temeli ·
+> 7. hafta: ortak ajan yapısı, oyun döngüsü ve testler · 8. hafta: kayıt / tekrar oynatma ve Streamlit iskeleti ·
+> 9. hafta: demoda tahta, atış ve batan gemilerin görselleştirilmesi, ajanların bağlanması ·
+> 10. hafta: olasılık ısı haritası, kullanıcının ajana karşı oynadığı mod · 11. hafta: hamlelerin adım
+> adım izlenmesi, ajan ve tahta seçenekleri (§6)
 
 ## 1. Geliştirme ortamı
 
@@ -13,7 +16,7 @@
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-python -m pytest                  # 147 test, ~10 sn
+python -m pytest                  # 182 test, ~2–3 dk
 ```
 
 ## 2. Modüller
@@ -29,15 +32,18 @@ amiral_batti/
 │   ├── base.py         Agent: reset / select_shot / update
 │   ├── random_agent.py RandomAgent
 │   ├── hunt_target.py  HuntTargetAgent (klasik, parity, batan gemi bilgisi)
-│   └── probabilistic.py ProbabilisticAgent: CSP + hücre olasılığı, en olası hücreye ateş
+│   ├── probabilistic.py ProbabilisticAgent: tam sayım / Monte Carlo ile en olası hücreye ateş
+│   └── oracle.py       OracleAgent: üst sınır (ilk isabette gemi açıklanır)
 ├── csp/
 │   ├── model.py        BattleshipCSP: değişkenler, alanlar, K1–K6
 │   └── solver.py       BacktrackingSolver: bütün çözümler / sayım
+├── sampling.py      ConsistentLayoutSampler: tutarlı yerleşimlerden düzgün Monte Carlo örnekleri
 ├── probability.py   cell_probabilities, ProbabilityMap, most_likely_cell
+├── match.py         İkili karşılaştırma: iki ajan ayrı tahtalarda sırayla oynar (Match, kazanma oranı)
 ├── recording.py     GameRecord (JSON) ve GameReplayer
-├── experiment.py    run_experiment, özetler, kazanma oranı, CSV
+├── experiment.py    run_experiment / run_experiment_parallel, özetler, kazanma oranı, CSV
 ├── render.py        Terminalde tahta çizimi
-└── cli.py           python -m amiral_batti play | replay | csp
+└── cli.py           python -m amiral_batti play | replay | csp | match
 ```
 
 **Bilgi akışı (bir tur):**
@@ -51,7 +57,10 @@ amiral_batti/
 ```
 
 Ajan **hiçbir zaman** `Board`'a erişmez; yalnızca `Observation` görür. Bu, kısmi gözlemlenebilirliği
-kodda garanti eder ve hile yapan bir ajanı (oracle hariç) imkânsız kılar.
+kodda garanti eder ve hile yapan bir ajanı imkânsız kılar. **Tek istisna oracle'dır**
+(`uses_oracle = True`): bir gemiye ilk isabette `GameSession.step` geminin yerini
+`agent.reveal(gemi)` ile bildirir. Bu istisna bilerek ve yalnızca üst sınırı ölçmek için vardır;
+testler diğer ajanlara hiçbir zaman bilgi verilmediğini de sınar.
 
 ## 3. Ortak ajan yapısı
 
@@ -89,7 +98,9 @@ ve deney betiğinde kullanılabilir hâle getirir. Oyun döngüsü ajanın geçe
 | `test_agents.py` | Her baseline her tahtada 200 oyun hatasız; hunt-target davranışı; tekrarlanabilirlik |
 | `test_csp.py` | Çözücü = kaba kuvvet; gerçek yerleşim her zaman çözümlerde; simetri kırma |
 | `test_probability.py` | Elle hesaplanan örnekler; olasılık toplamı; özel durumlar |
-| `test_probabilistic.py` | Olasılıksal ajan: her atış en olası hücre; isabetten sonra komşu; önbellek; büyük tahtada yaklaşık yönteme geçiş; 6×6'da en güçlü baseline'dan iyi |
+| `test_probabilistic.py` | Olasılıksal ajan: her atış en olası hücre; isabetten sonra komşu; önbellek; büyük tahtada Monte Carlo + tam sayım; Monte Carlo kapalıyken yaklaşık yöntem; 6×6'da en güçlü baseline'dan iyi |
+| `test_sampling.py` | Örnekleyici: her örnek tutarlı; düzgün dağılım (çapalı örnekleme dahil); 6×6'da tam sonuca yakınlık |
+| `test_oracle_match.py` | Oracle hedeflemede hiç ıskalamaz ve olasılıksal ajandan iyidir; maç modu sırayla oynar ve kuralı doğru uygular; paralel deney = sıralı deney |
 | `test_recording.py` | JSON gidiş-dönüş, tekrar oynatma, bozuk kaydın yakalanması |
 | `test_experiment.py` | Tekrarlanabilir eşleştirilmiş deney, kazanma oranı, özetler |
 
@@ -129,11 +140,15 @@ python -m amiral_batti replay results/sample_games/10x10_hunt_target_plus_oyun00
 streamlit run app/streamlit_app.py
 ```
 
-- **Canlı oyun:** tahta boyutu, ajan ve tohum seçilir; "1 atış / 10 atış / Sonuna kadar" ile
-  oynatılır. "Gemileri göster" gizli gemileri açar. **"CSP olasılık haritası"** (6×6) her adımda
-  gözlemlerle tutarlı bütün yerleşimleri bulup hücre olasılıklarını ve en olası hücreyi gösterir.
-  8×8 ve 10×10'da harita yalnızca olasılıksal ajanla açılır; ajanın kendi hesabı gösterilir
-  (tam sayım ya da yaklaşık). Olasılıksal ajan seçiliyken "Ajan modu" satırı son kararda
-  kullanılan yöntemi ve yerleşim sayısını gösterir. Oyun bitince kayıt JSON olarak indirilebilir.
-- **Kayıt izleme:** bir JSON kaydı yüklenir, kaydırıcıyla adım adım izlenir.
-- Sonraki haftalarda: oracle seçeneği, iki ajanı yan yana yarıştırma.
+Yan menüde tahta boyutu (6×6 / 8×8 / 10×10), ajan (rastgele, üç hunt-target sürümü, olasılıksal,
+oracle) ve tohumlar seçilir (11. hafta). Sekmeler:
+
+| Sekme | Ne yapar | Hafta |
+|---|---|---|
+| **Canlı oyun** | Ajanı "1 atış / 10 atış / Sonuna kadar" ile adım adım oynatır; atışlar, isabetler ve batan gemiler renklerle görünür; "Gemileri göster" gizli gemileri açar; "Ajan modu" olasılıksal ajanın son kararda kullandığı yöntemi (tam sayım / Monte Carlo, yerleşim ya da örnek sayısı) gösterir; oyun bitince kayıt JSON olarak indirilir | 9, 11 |
+| **Olasılık ısı haritası** (yan menü) | Her bilinmeyen hücrenin gemi olasılığı ve en olası hücre; küçük durumda tam sayım, 8×8/10×10'da 2.000 örnekli Monte Carlo — artık **her ajanla** ve her tahtada | 10 |
+| **Ajana karşı oyna** | Siz ajanın gizli tahtasına düğmelerle ateş edersiniz, ajan sizin tahtanıza; önce bitiren kazanır. "Ajanın haritası" olasılıksal ajanın sizin tahtanız için hesapladığı olasılıkları gösterir | 10 |
+| **İki ajan yarışı** | Recep'in maç modu: iki ajan ayrı tahtalarda sırayla oynar; tur tur izlenir | 10 (Recep) |
+| **Kayıt izleme** | JSON kaydını kaydırıcıyla adım adım izler; istenirse o andaki olasılık haritası | 8, 11 |
+
+Komut satırından maç: `python -m amiral_batti match --config 10x10 --a probabilistic --b hunt_target_plus --seed 3`

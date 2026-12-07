@@ -64,18 +64,44 @@ class SummaryRow:
     mean_ms_per_shot: float
 
 
-def run_experiment(config: GameConfig, agent_names: Sequence[str], n_games: int = 1000,
+AgentSpec = "str | tuple[str, str, dict]"
+"""Ajan tanımı: kayıtlı ad (``"probabilistic"``) ya da ``(etiket, kayıtlı ad, ayarlar)``,
+ör. ``("probabilistic_N100", "probabilistic", {"n_samples": 100})``. Ayarlı ajanlar örnek sayısı
+deneyi gibi aynı ajanın farklı ayarlarla karşılaştırıldığı deneyler içindir."""
+
+
+def build_agent(spec) -> object:
+    """Bir ajan tanımından ajan üretir (bkz. ``AgentSpec``)."""
+    if isinstance(spec, str):
+        return make_agent(spec)
+    label, base, options = spec
+    agent = make_agent(base)
+    if options:
+        agent = type(agent)(name=label, **options)
+    else:
+        agent.name = label
+    return agent
+
+
+def spec_label(spec) -> str:
+    return spec if isinstance(spec, str) else spec[0]
+
+
+def run_experiment(config: GameConfig, agent_names: Sequence, n_games: int = 1000,
                    base_seed: int = DEFAULT_BASE_SEED, record_dir: str | Path | None = None,
                    record_games: int = 0, progress: bool = False,
-                   agent_factory: Callable[[str], object] = make_agent) -> list[GameRow]:
+                   agent_factory: Callable[[str], object] | None = None, start: int = 0) -> list[GameRow]:
     """``config`` tahtalarında ``agent_names`` ajanlarını ``n_games`` oyunda çalıştırır.
 
+    ``agent_names`` kayıtlı adlar ya da ``AgentSpec`` tanımlarıdır. ``start`` verilirse
+    ``start``. tahtadan başlanır (paralel çalıştırmada her işçi bir dilimi oynar).
     ``record_dir`` ve ``record_games`` verilirse ilk ``record_games`` oyun JSON olarak kaydedilir.
     """
-    agents = {name: agent_factory(name) for name in agent_names}
+    factory = agent_factory or build_agent
+    agents = {spec_label(spec): factory(spec) for spec in agent_names}
     rows: list[GameRow] = []
-    start = time.perf_counter()
-    for index in range(n_games):
+    t0 = time.perf_counter()
+    for index in range(start, start + n_games):
         seed = board_seed(base_seed, config, index)
         placements = random_placements(config.size, config.ship_lengths, random.Random(seed))
         for name, agent in agents.items():
@@ -86,9 +112,46 @@ def run_experiment(config: GameConfig, agent_names: Sequence[str], n_games: int 
             if record_dir is not None and index < record_games:
                 record = GameRecord.from_session(session, board_seed=seed, config=config.name)
                 record.save(Path(record_dir) / f"{config.name}_{name}_oyun{index:04d}.json")
-        if progress and (index + 1) % max(1, n_games // 10) == 0:
-            elapsed = time.perf_counter() - start
-            print(f"  {config.name}: {index + 1}/{n_games} oyun ({elapsed:.1f} sn)", file=sys.stderr)
+        done = index - start + 1
+        if progress and done % max(1, n_games // 10) == 0:
+            elapsed = time.perf_counter() - t0
+            print(f"  {config.name}: {done}/{n_games} oyun ({elapsed:.1f} sn)", file=sys.stderr)
+    return rows
+
+
+def _run_chunk(args) -> list[GameRow]:
+    config_name, agents, start, count, base_seed = args
+    from .config import get_config
+    return run_experiment(get_config(config_name), agents, n_games=count, base_seed=base_seed, start=start)
+
+
+def run_experiment_parallel(config: GameConfig, agent_names: Sequence, n_games: int = 1000,
+                            base_seed: int = DEFAULT_BASE_SEED, workers: int | None = None,
+                            chunk_size: int | None = None, progress: bool = False) -> list[GameRow]:
+    """``run_experiment`` ile aynı sonucu, oyunları işlemcilere bölerek daha hızlı üretir.
+
+    Her oyunun tahtası ve ajan tohumu oyun numarasından türediği için sonuçlar sıralı
+    çalıştırmayla birebir aynıdır (testlerde doğrulanır). Windows'ta çağıran betik
+    ``if __name__ == "__main__":`` koruması içinde olmalıdır.
+    """
+    import os
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+
+    workers = workers or max(1, (os.cpu_count() or 2) - 1)
+    chunk_size = chunk_size or max(1, math.ceil(n_games / (workers * 4)))
+    jobs = [(config.name, list(agent_names), s, min(chunk_size, n_games - s), base_seed)
+            for s in range(0, n_games, chunk_size)]
+    rows: list[GameRow] = []
+    t0 = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(_run_chunk, job) for job in jobs]
+        for done, future in enumerate(as_completed(futures), start=1):
+            rows.extend(future.result())
+            if progress:
+                print(f"  {config.name}: {done}/{len(jobs)} parça ({time.perf_counter() - t0:.0f} sn)",
+                      file=sys.stderr)
+    order = {spec_label(spec): i for i, spec in enumerate(agent_names)}
+    rows.sort(key=lambda r: (r.game, order.get(r.agent, 0)))
     return rows
 
 

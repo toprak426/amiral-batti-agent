@@ -16,8 +16,8 @@ Hesaplanan değer, *henüz batmamış* gemilerden birinin o hücrede olma olası
 
 Ajan, henüz ateş edilmemiş hücreler arasında P'si en yüksek olana ateş eder
 (``most_likely_cells``). Büyük tahtalarda ``S`` sayılamayacak kadar büyük olduğundan
-ileride aynı fonksiyon Monte Carlo örnekleriyle (S'nin rastgele bir alt kümesi)
-çağrılacaktır; o durumda sonuç bir *tahmin* olur.
+aynı sayım, ``S``'den düzgün dağılımla çekilen Monte Carlo örnekleriyle yapılır
+(``amiral_batti/sampling.py``); o durumda sonuç bir *tahmindir*.
 """
 
 from __future__ import annotations

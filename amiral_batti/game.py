@@ -97,6 +97,9 @@ class GameSession:
         cell = self._validate(cell)
         outcome = self.board.fire(cell)
         self.observation.apply(outcome)
+        if outcome.result is ShotResult.HIT and getattr(self.agent, "uses_oracle", False):
+            # Yalnızca üst sınır (oracle) ajanı: isabet alan geminin yeri açıklanır.
+            self.agent.reveal(self.board.ship_at(cell))
         self.agent.update(outcome, self.observation)
         self.decision_times_ms.append(elapsed_ms)
         return outcome

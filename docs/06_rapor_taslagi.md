@@ -2,9 +2,10 @@
 
 *Yapay Zekâ dersi · Grup 2 · Emir Mutlu, Toprak Gürsoy, Furkan Aydın, Recep Eray Genç, Bertuğ Has*
 
-> Sorumlu: **Bertuğ Has** (3. hafta: problem tanımı ve ilgili çalışmalar bölümleri, baseline grafikleri).
-> Bu taslak final raporun ilk bölümleridir. 9. haftada olasılıksal ajanın yöntemi ve 6×6 sonuçları
-> eklendi (§4); Monte Carlo, oracle ve 8×8/10×10 karşılaştırmaları sonraki haftalarda eklenecektir.
+> Sorumlu: **Bertuğ Has** (8. hafta: problem tanımı ve ilgili çalışmalar bölümleri, baseline grafikleri).
+> Bu taslak final raporun ilk bölümleridir. Olasılıksal ajanın yöntemi ve 6×6 sonuçları §4'tedir.
+> Monte Carlo, oracle ve üç tahtadaki 1.000'er oyunluk ana deney: `docs/08_ana_deney_sonuclari.md`.
+> Yöntem, deney sonuçları, hata analizi ve etik bölümleri 12. haftada bu taslağa eklenecektir.
 
 ---
 
@@ -140,9 +141,9 @@ isabetin mutlaka bir gemi tarafından kaplanması gerektiğini kesin kısıt ola
 
 **Hesaplama sınırı.** Tam sayım 6×6'da her turda yapılabilir: boş tahtada 56.824 yerleşim vardır ve
 bu sonuç önbelleğe alınır. 8×8 ve 10×10'da oyunun başındaki yerleşim sayısı (≈ 20 milyon,
-≈ 15 milyar) tam sayım için çok büyüktür. 10. haftada Monte Carlo örnekleme eklenene kadar ajan bu
-turlarda DataGenetics tarzı yaklaşık yönteme düşer ve yerleşim sayısı yeterince azalınca tam sayıma
-geçer. Bu yüzden 9. haftanın resmî karşılaştırması 6×6'dadır.
+≈ 15 milyar) tam sayım için çok büyüktür. Bu turlarda ajan gözlemlerle tutarlı yerleşimlerden
+1.000 **düzgün dağılımlı Monte Carlo örneği** çeker ve olasılığı örneklerdeki orandan tahmin eder;
+yerleşim sayısı yeterince azalınca tam sayıma geçer (`docs/03` §6, `docs/04` §5).
 
 ### 4.1 Sonuç: 6×6, aynı 1.000 tahta
 
@@ -171,12 +172,10 @@ geçer. Bu yüzden 9. haftanın resmî karşılaştırması 6×6'dadır.
 Tam tablo ve ikili karşılaştırmalar: `results/probabilistic_6x6_summary.md`
 (komut: `python experiments/run_probabilistic.py`).
 
-**Ön sonuç: 8×8 ve 10×10 (100'er oyun).** Ajan oyunun başında geçici yaklaşık yöntemle, sonra tam
-sayımla oynadığında da en güçlü baseline'ı geçiyor. 8×8'de 30,33 ± 1,25 atış (baseline 35,31 ± 1,16;
-%14,1 daha az), 10×10'da 45,78 ± 1,61 atış (baseline 51,98 ± 1,72; %11,9 daha az). Karar süresi atış
-başına ~170 ms (8×8) ve ~80 ms (10×10). Bu sayılar yalnızca yönü gösterir; resmî karşılaştırma
-Monte Carlo eklendikten sonra 1.000 oyunla yapılacaktır (`results/probabilistic_8x8_summary.md`,
-`results/probabilistic_10x10_summary.md`).
+**8×8 ve 10×10.** Önceki 100 oyunluk ön sonuçların (`results/probabilistic_8x8_summary.md`,
+`results/probabilistic_10x10_summary.md`; oyunun başında geçici yaklaşık yöntemle) yerini, Monte
+Carlo ve oracle eklendikten sonra yapılan 1.000'er oyunluk ana deney aldı:
+`docs/08_ana_deney_sonuclari.md`.
 
 ## 5. Varsayımlar ve sınırlılıklar
 

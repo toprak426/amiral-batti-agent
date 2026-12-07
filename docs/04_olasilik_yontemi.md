@@ -1,14 +1,17 @@
 # Hücre olasılıkları: yöntem, tasarım ve elle hesaplanan örnekler
 
-> Sorumlu: **Furkan Aydın** — 1. hafta: DataGenetics ve Monte Carlo incelemesi, ajanın çalışma
-> notu · 2. hafta: olasılık hesabının tasarımı ve elle hesaplanan test örnekleri ·
-> 3. hafta: geçerli yerleşimlerden olasılık hesaplayan fonksiyon ve testleri
+> Sorumlu: **Furkan Aydın** — 6. hafta: DataGenetics ve Monte Carlo incelemesi, ajanın çalışma
+> notu · 7. hafta: olasılık hesabının tasarımı ve elle hesaplanan test örnekleri ·
+> 8. hafta: geçerli yerleşimlerden olasılık hesaplayan fonksiyon ve testleri · 9. hafta: olasılıksal
+> ajan ve 6×6 ilk deneyi (§5) · 10. hafta: 8×8/10×10 için Monte Carlo'nun ajana eklenmesi, Emir ile
+> (§5) · 11. hafta: örnek sayısının atış sayısına ve karar süresine etkisi (§6)
 >
-> Kod: `amiral_batti/probability.py` · Testler: `tests/test_probability.py`
+> Kod: `amiral_batti/probability.py`, `amiral_batti/agents/probabilistic.py` ·
+> Testler: `tests/test_probability.py`, `tests/test_probabilistic.py`
 
 ---
 
-## 1. İnceleme notları (1. hafta)
+## 1. İnceleme notları (6. hafta)
 
 ### 1.1 DataGenetics olasılık yoğunluğu yöntemi (Berry, 2011)
 
@@ -63,7 +66,7 @@ komşuları öne çıkar (target).
 
 ---
 
-## 2. Olasılık hesabının tasarımı (2. hafta)
+## 2. Olasılık hesabının tasarımı (7. hafta)
 
 ### 2.1 Tanım
 
@@ -105,7 +108,7 @@ karşılaştırma bu sayede yapılır.
 
 ---
 
-## 3. Elle hesaplanan test örnekleri (2. hafta)
+## 3. Elle hesaplanan test örnekleri (7. hafta)
 
 Hücre adları: sütun harfi + satır numarası (A1 sol üst). Her örnek `tests/test_probability.py`
 içinde aynı adla bir testtir.
@@ -165,7 +168,7 @@ D4 isabet, C4 ve D3 ıskalama → **4.266** yerleşim. Durum köşegene göre si
 
 ---
 
-## 4. Uygulama (3. hafta)
+## 4. Uygulama (8. hafta)
 
 ```python
 from amiral_batti.csp import BattleshipCSP, BacktrackingSolver
@@ -192,7 +195,7 @@ hücresi > 0; boş tahtada simetri; tutarsız gözlemde anlamlı hata.
 **Performans:** 6×6 boş tahtada 56.824 yerleşimden harita ~0,2 sn; oyun ilerledikçe yerleşim
 sayısı hızla düşer (ör. 10 atış sonra birkaç yüz) ve hesap milisaniyelere iner.
 
-## 5. Olasılıksal ajan (9. hafta)
+## 5. Olasılıksal ajan (9.–10. hafta)
 
 Kod: `amiral_batti/agents/probabilistic.py` (`ProbabilisticAgent`, kayıtlı adı `probabilistic`) ·
 Testler: `tests/test_probabilistic.py` · Deney: `experiments/run_probabilistic.py`
@@ -210,22 +213,25 @@ Hunt ve target modları ayrıca yazılmamıştır. İsabet yokken olasılık tah
 komşuları öne çıkar. Gemi battığında K4 o hücreleri kapatır; batan geminin çevresine boşuna ateş edilmez.
 
 **Önbellek.** Boş tahta haritası her oyunda aynıdır. Tahta ve filo başına bir kez hesaplanır
-(6×6'da 56.824 yerleşim). Böylece 1.000 oyunluk deneyde ilk atış her seferinde yeniden hesaplanmaz.
+(6×6'da 56.824 yerleşimin tam sayımı; 8×8 ve 10×10'da 50.000 Monte Carlo örneği). Oyundan bağımsız
+sabit bir tohumla hesaplandığı için sonuçlar çalıştırma sırasından ve paralel işçi sayısından
+bağımsızdır.
 
-**Büyük tahtalar için koruma (geçici).** 8×8 (≈ 20 milyon) ve 10×10 (≈ 15 milyar) tahtalarda
-oyunun başında tam sayım yapılamaz. Ajan iki eşik kullanır:
+**8×8 ve 10×10: Monte Carlo örnekleme (10. hafta, Emir ile).** 8×8 (≈ 20 milyon) ve 10×10
+(≈ 15 milyar) tahtalarda oyunun başında tam sayım yapılamaz. Ajan her turda şu sırayı izler:
 
-| Eşik | Varsayılan | Anlamı |
-|---|---:|---|
-| `max_search_space` | 50.000.000 | Alanların çarpımı bunu aşarsa tam sayım hiç denenmez |
-| `max_solutions` | 200.000 | Sayım sırasında bu kadar çözüm aşılınca sayım kesilir |
+| Adım | Koşul | Yöntem |
+|---|---|---|
+| 1 | Alanların çarpımı ≤ `max_search_space` (400.000) | **Tam sayım** (`max_solutions` = 200.000 aşılırsa kesilir) |
+| 2 | Aksi hâlde | **Monte Carlo**: `n_samples` (1.000) düzgün tutarlı yerleşim örneği (`docs/03` §6) |
+| 3 | Örnekleyici deneme bütçesinde yeterli örnek bulamazsa | Son çare: bağımsız gemi yoğunluğu (DataGenetics tarzı) |
 
-Bu durumda o turda **yaklaşık yöntem** kullanılır. Bu, §1.1'deki DataGenetics olasılık
-yoğunluğudur: her batmamış gemi için uygun konumlar bağımsız sayılır. Aktif isabet varsa yalnızca
-isabetten geçen konumlar sayılır; her isabet için ağırlık ×20 olur. Oyun ilerleyip yerleşim sayısı
-düştükçe ajan kendiliğinden tam sayıma geçer. Hangi turda hangi yöntemin kullanıldığı
-`method_counts` ve `mode` ile izlenir; demoda gösterilir. 6×6'da her tur tam sayımdır.
-10. haftada bu köprünün yerini düzgün Monte Carlo örnekleme alacaktır.
+6×6'da alanların çarpımı en fazla 172.800 olduğundan her tur tam sayımdır; 6×6 sonuçları bu
+değişiklikten etkilenmedi (aynı 1.000 oyun birebir aynı). 8×8 ve 10×10'da oyun ilerleyip yerleşim
+sayısı düşünce ajan kendiliğinden tam sayıma geçer. Hangi turda hangi yöntemin kullanıldığı
+`method_counts` ve `mode` ile izlenir ve demoda gösterilir; oranlar `results/main_method_usage.md`
+dosyasındadır. Monte Carlo eklenince büyük tahtada karar süresi de düştü: önceki geçici yöntemle
+atış başına 80–170 ms iken artık ~25 ms (tek süreç).
 
 **Sonuç (6×6, aynı 1.000 tahta, `results/probabilistic_6x6_summary.md`):**
 
@@ -240,8 +246,41 @@ Aynı tahtada oyunların %63,6'sında daha iyi, %6,6'sında eşit, %29,8'inde da
 bedeli karar süresidir: atış başına ~9 ms (baseline'lar ~0,0002 ms). Grafik:
 `results/figures/olasiliksal_6x6.png`.
 
-## 6. Sonraki adımlar
+Büyük tahtalardaki sonuçlar (Monte Carlo ile, 1.000'er oyun) ana deneydedir:
+`docs/08_ana_deney_sonuclari.md`.
 
-- **10. hafta:** 8×8 / 10×10 için Monte Carlo örnekleme. Aynı `cell_probabilities` fonksiyonu
-  kullanılacak ve ajandaki yaklaşık yöntemin yerini alacak. 6×6'da tam sonuçla karşılaştırılarak
-  örnek sayısının doğruluk ve hıza etkisi ölçülecek. Ayrıca oracle (üst sınır) ajanı yazılacak.
+## 6. Örnek sayısının etkisi ve seçimi (11. hafta)
+
+> Sorumlu: **Furkan Aydın** · Betik: `experiments/sample_size_study.py` ·
+> Sonuç: `results/sample_size_summary.md` · Grafik: `results/figures/ornek_sayisi.png`
+
+8×8 ve 10×10'da aynı 300 tahtada N ∈ {25, 50, 100, 250, 500, 1.000, 2.000} ile oynatıldı.
+
+![Örnek sayısı](../results/figures/ornek_sayisi.png)
+
+| N | 8×8 ortalama atış | 10×10 ortalama atış | Std. hata (0,5/√N) |
+|---:|---:|---:|---:|
+| 25 | 29,34 ± 0,66 | 44,48 ± 1,06 | 0,100 |
+| 100 | 29,89 ± 0,66 | 45,01 ± 1,06 | 0,050 |
+| 250 | 29,26 ± 0,68 | 44,81 ± 1,08 | 0,032 |
+| 1.000 | 29,21 ± 0,68 | 44,82 ± 1,07 | 0,016 |
+| 2.000 | 28,93 ± 0,66 | 45,21 ± 1,14 | 0,011 |
+
+**Bulgular.**
+
+1. **Atış sayısı örnek sayısından neredeyse etkilenmiyor.** Aynı tahtalarda N = 2.000 ile
+   karşılaştırıldığında farkların hepsi bir atıştan küçük ve güven aralıklarının içinde (12
+   karşılaştırmada yalnızca 8×8'de N = 100 sınırda anlamlı; daha küçük N'lerde fark yok, yani
+   düzenli bir kötüleşme yok).
+2. Nedenleri: boş tahtanın haritası her zaman 50.000 örnekle hesaplanır; bir isabetten sonra
+   örnekler isabetin çevresinde toplanır ve en olası komşu az örnekle de doğru seçilir; oyunun
+   sonunda ajan tam sayıma geçer ve bu kısım N'den bağımsızdır. Ayrıca Monte Carlo farklı bir hücre
+   seçtiğinde bile bu hücrenin gerçek olasılığı en iyiden ortalama yalnızca 0,002 (N = 1.000) ile
+   0,017 (N = 30) düşüktür (`results/sampling_vs_exact.md`, Emir).
+3. Karar süresi N ile yalnızca yavaş artar; sürenin büyük kısmı oyun sonundaki tam sayımdan gelir.
+
+**Seçim: N = 1.000.** Kural: en büyük N ile aynı tahtalarda anlamlı biçimde kötü olmayan ve olasılık
+tahmininin en kötü durum standart hatası 0,5/√N ≤ 0,016 olan en küçük N. Yalnızca atış sayısına
+bakılsaydı N = 25 de yeterdi; ama ısı haritası ve oracle ile karşılaştırma olasılıkların kendisini
+kullandığı için doğruluğu da hedefledik. N = 1.000 örnek bir kararı yalnızca ~3–16 ms uzatır
+(10×10'da boş tahtada ~6 ms, isabetli durumda ~16 ms).

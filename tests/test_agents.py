@@ -11,7 +11,7 @@ from amiral_batti.observation import Observation
 
 
 def test_registry():
-    assert set(BASELINE_AGENTS) | {"probabilistic"} == set(AGENT_FACTORIES)
+    assert set(BASELINE_AGENTS) | {"probabilistic", "oracle"} == set(AGENT_FACTORIES)
     for name in AGENT_FACTORIES:
         assert make_agent(name).name == name
     with pytest.raises(ValueError):

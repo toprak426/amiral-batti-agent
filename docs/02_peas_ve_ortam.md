@@ -1,6 +1,6 @@
 # PEAS tanımı ve ortam özellikleri
 
-> Sorumlu: **Bertuğ Has** (1. hafta)
+> Sorumlu: **Bertuğ Has** (6. hafta)
 
 ## PEAS
 
@@ -42,8 +42,8 @@ Kodda karşılıkları: ortam `amiral_batti/board.py` (`Board.fire`), algılayı
 |---|---|---|
 | Rastgele | Basit (durumsuz) ajan | Yalnızca hangi hücrelerin boş olduğuna bakar. |
 | Hunt-target | Model tabanlı refleks ajanı | İç durum (hedef yığını) tutar; "isabet varsa komşuya ateş et" kuralını uygular. |
-| Olasılıksal ajan (sonraki haftalar) | Model tabanlı, fayda odaklı ajan | İnanç durumunu (tutarlı yerleşimler) tutar ve isabet olasılığı en yüksek eylemi seçer. |
-| Oracle (sonraki haftalar) | Üst sınır | İlk isabette o geminin tamamı açıklanır; gemiyi yine kendisi bulmak zorundadır. |
+| Olasılıksal ajan (`agents/probabilistic.py`) | Model tabanlı, fayda odaklı ajan | İnanç durumunu (tutarlı yerleşimler; büyük tahtada onlardan düzgün örnekler) tutar ve isabet olasılığı en yüksek eylemi seçer. |
+| Oracle (`agents/oracle.py`) | Üst sınır | İlk isabette o geminin tamamı açıklanır; gemiyi yine kendisi bulmak zorundadır. Ajan arayüzünün tek istisnasıdır. |
 
 ## Varsayımlar (raporda açıkça belirtilecek)
 
