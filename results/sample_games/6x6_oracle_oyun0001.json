@@ -1,0 +1,120 @@
+{
+  "format": "amiral-batti-kayit",
+  "version": 1,
+  "created_at": "2026-12-06T23:39:10+00:00",
+  "config": "6x6",
+  "board_size": 6,
+  "ship_lengths": [
+    3,
+    2,
+    2
+  ],
+  "ships": [
+    {
+      "start": "B4",
+      "length": 3,
+      "orientation": "H"
+    },
+    {
+      "start": "A6",
+      "length": 2,
+      "orientation": "H"
+    },
+    {
+      "start": "B1",
+      "length": 2,
+      "orientation": "H"
+    }
+  ],
+  "agent": "oracle",
+  "agent_seed": "2026:6x6:1:oracle",
+  "board_seed": "2026:6x6:1",
+  "num_shots": 12,
+  "shots": [
+    {
+      "cell": "D3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.0203
+    },
+    {
+      "cell": "C4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 96.4805
+    },
+    {
+      "cell": "B4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0012
+    },
+    {
+      "cell": "D4",
+      "result": "sunk",
+      "sunk": {
+        "start": "B4",
+        "length": 3,
+        "orientation": "H"
+      },
+      "time_ms": 0.0008
+    },
+    {
+      "cell": "E5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 2.1802
+    },
+    {
+      "cell": "C2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 1.8137
+    },
+    {
+      "cell": "E2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 1.514
+    },
+    {
+      "cell": "D1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 1.2782
+    },
+    {
+      "cell": "B1",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 1.0759
+    },
+    {
+      "cell": "C1",
+      "result": "sunk",
+      "sunk": {
+        "start": "B1",
+        "length": 2,
+        "orientation": "H"
+      },
+      "time_ms": 0.001
+    },
+    {
+      "cell": "B6",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.1585
+    },
+    {
+      "cell": "A6",
+      "result": "sunk",
+      "sunk": {
+        "start": "A6",
+        "length": 2,
+        "orientation": "H"
+      },
+      "time_ms": 0.0006
+    }
+  ],
+  "metadata": {}
+}

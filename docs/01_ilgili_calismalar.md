@@ -1,6 +1,6 @@
 # İlgili çalışmalar
 
-> Sorumlu: **Bertuğ Has** (1. hafta) · DataGenetics bölümü: **Furkan Aydın** ile ortak
+> Sorumlu: **Bertuğ Has** (6. hafta) · DataGenetics bölümü: **Furkan Aydın** ile ortak
 > Kaynaklar proje önerisindeki [1]–[5] numaralı kaynaklardır.
 
 Bu belge projenin dayandığı üç çalışmayı özetler ve her birinden neyi aldığımızı açıkça yazar.

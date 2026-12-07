@@ -1,7 +1,7 @@
 {
   "format": "amiral-batti-kayit",
   "version": 1,
-  "created_at": "2026-12-03T19:48:43+00:00",
+  "created_at": "2026-12-06T23:39:10+00:00",
   "config": "6x6",
   "board_size": 6,
   "ship_lengths": [
@@ -35,13 +35,13 @@
       "cell": "D4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.0131
+      "time_ms": 128.9732
     },
     {
       "cell": "C3",
       "result": "hit",
       "sunk": null,
-      "time_ms": 63.4466
+      "time_ms": 97.0596
     },
     {
       "cell": "B3",
@@ -51,31 +51,31 @@
         "length": 2,
         "orientation": "H"
       },
-      "time_ms": 33.3837
+      "time_ms": 51.9807
     },
     {
       "cell": "E5",
       "result": "miss",
       "sunk": null,
-      "time_ms": 1.7696
+      "time_ms": 2.8594
     },
     {
       "cell": "D2",
       "result": "hit",
       "sunk": null,
-      "time_ms": 1.3719
+      "time_ms": 2.3092
     },
     {
       "cell": "E2",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.813
+      "time_ms": 1.2905
     },
     {
       "cell": "D1",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.6136
+      "time_ms": 0.9898
     },
     {
       "cell": "D3",
@@ -85,19 +85,19 @@
         "length": 3,
         "orientation": "V"
       },
-      "time_ms": 0.5457
+      "time_ms": 0.8521
     },
     {
       "cell": "C5",
       "result": "hit",
       "sunk": null,
-      "time_ms": 0.1145
+      "time_ms": 0.1752
     },
     {
       "cell": "C4",
       "result": "miss",
       "sunk": null,
-      "time_ms": 0.0926
+      "time_ms": 0.1404
     },
     {
       "cell": "D5",
@@ -107,7 +107,7 @@
         "length": 2,
         "orientation": "H"
       },
-      "time_ms": 0.0917
+      "time_ms": 0.1361
     }
   ],
   "metadata": {}

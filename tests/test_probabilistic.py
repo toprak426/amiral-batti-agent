@@ -5,7 +5,7 @@ import statistics
 import pytest
 
 from amiral_batti.agents import ProbabilisticAgent, make_agent
-from amiral_batti.agents.probabilistic import APPROX, EXACT
+from amiral_batti.agents.probabilistic import APPROX, EXACT, MONTE_CARLO
 from amiral_batti.board import Board, Placement, ShotOutcome, ShotResult, neighbors
 from amiral_batti.config import CONFIGS
 from amiral_batti.game import GameSession, play_game
@@ -32,16 +32,26 @@ def test_plays_6x6_games_without_errors():
 
 
 @pytest.mark.parametrize("config_name", ["8x8", "10x10"])
-def test_plays_large_boards_with_fallback(config_name):
-    """Büyük tahtada oyunun başında yaklaşık yönteme düşer, oyunu yine hatasız bitirir."""
+def test_plays_large_boards_with_monte_carlo(config_name):
+    """Büyük tahtada oyunun başında Monte Carlo örneklemeyle oynar, sonra tam sayıma geçer (10. hafta)."""
     config = CONFIGS[config_name]
-    agent = ProbabilisticAgent(max_solutions=20_000)
+    agent = ProbabilisticAgent(n_samples=300)
     seed, board = generate_boards(config, 1)[0]
     result = play_game(agent, board, agent_seed=seed)
     assert result.hits == config.total_ship_cells
     assert len({o.cell for o in result.history}) == result.shots
-    assert agent.method_counts[APPROX] > 0
+    assert agent.method_counts[MONTE_CARLO] > 0
     assert agent.method_counts[EXACT] > 0                # oyun ilerleyince tam sayıma geçer
+
+
+def test_large_board_fallback_without_monte_carlo():
+    """Monte Carlo kapatılırsa eski geçici yöntem (bağımsız gemi yoğunluğu) kullanılır."""
+    config = CONFIGS["8x8"]
+    agent = ProbabilisticAgent(use_monte_carlo=False, max_solutions=20_000)
+    seed, board = generate_boards(config, 1)[0]
+    result = play_game(agent, board, agent_seed=seed)
+    assert result.hits == config.total_ship_cells
+    assert agent.method_counts[APPROX] > 0 and agent.method_counts[MONTE_CARLO] == 0
 
 
 def test_every_shot_is_a_most_likely_cell():
@@ -89,7 +99,7 @@ def test_proposal_example():
 def test_approx_map_prefers_cells_next_to_hits():
     obs = Observation(8, (4, 3, 3, 2))
     obs.apply(ShotOutcome((4, 4), ShotResult.HIT))
-    agent = ProbabilisticAgent(seed=0, max_search_space=0)   # tam sayımı kapat
+    agent = ProbabilisticAgent(seed=0, max_search_space=0, use_monte_carlo=False)   # yalnızca yaklaşık
     agent.reset(obs)
     assert agent.select_shot(obs) in neighbors((4, 4), 8)
     assert agent.last_method == APPROX
