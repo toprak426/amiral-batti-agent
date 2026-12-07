@@ -1,0 +1,138 @@
+{
+  "format": "amiral-batti-kayit",
+  "version": 1,
+  "created_at": "2026-12-07T01:19:48+00:00",
+  "config": "6x6",
+  "board_size": 6,
+  "ship_lengths": [
+    3,
+    2,
+    2
+  ],
+  "ships": [
+    {
+      "start": "A4",
+      "length": 3,
+      "orientation": "H"
+    },
+    {
+      "start": "F4",
+      "length": 2,
+      "orientation": "V"
+    },
+    {
+      "start": "C3",
+      "length": 2,
+      "orientation": "H"
+    }
+  ],
+  "agent": "oracle",
+  "agent_seed": "2026:6x6:2:oracle",
+  "board_seed": "2026:6x6:2",
+  "num_shots": 15,
+  "shots": [
+    {
+      "cell": "C4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0239
+    },
+    {
+      "cell": "A4",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.0009
+    },
+    {
+      "cell": "B4",
+      "result": "sunk",
+      "sunk": {
+        "start": "A4",
+        "length": 3,
+        "orientation": "H"
+      },
+      "time_ms": 0.0005
+    },
+    {
+      "cell": "B2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 2.5537
+    },
+    {
+      "cell": "D5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 2.0762
+    },
+    {
+      "cell": "E4",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 1.8285
+    },
+    {
+      "cell": "D3",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 1.5178
+    },
+    {
+      "cell": "C3",
+      "result": "sunk",
+      "sunk": {
+        "start": "C3",
+        "length": 2,
+        "orientation": "H"
+      },
+      "time_ms": 0.0007
+    },
+    {
+      "cell": "E2",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.1705
+    },
+    {
+      "cell": "E6",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.1581
+    },
+    {
+      "cell": "B5",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.1524
+    },
+    {
+      "cell": "F3",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.1544
+    },
+    {
+      "cell": "D1",
+      "result": "miss",
+      "sunk": null,
+      "time_ms": 0.138
+    },
+    {
+      "cell": "F5",
+      "result": "hit",
+      "sunk": null,
+      "time_ms": 0.1315
+    },
+    {
+      "cell": "F4",
+      "result": "sunk",
+      "sunk": {
+        "start": "F4",
+        "length": 2,
+        "orientation": "V"
+      },
+      "time_ms": 0.0007
+    }
+  ],
+  "metadata": {}
+}

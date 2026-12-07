@@ -39,6 +39,7 @@ from typing import Iterable, Sequence
 
 from ..board import Cell, Placement, all_placements, cell_to_label, in_bounds
 from ..observation import Observation
+from ..utils import fmt_int
 
 
 @dataclass(frozen=True)
@@ -161,5 +162,5 @@ class BattleshipCSP:
         for var in self.variables:
             full = len(all_placements(self.board_size, var.length))
             lines.append(f"  {var}: {len(self.domains[var])} / {full} konum")
-        lines.append(f"Alanların çarpımı (budamadan önceki arama uzayı): {self.search_space_size():,}")
+        lines.append(f"Alanların çarpımı (budamadan önceki arama uzayı): {fmt_int(self.search_space_size())}")
         return "\n".join(lines)

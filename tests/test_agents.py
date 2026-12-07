@@ -11,7 +11,7 @@ from amiral_batti.observation import Observation
 
 
 def test_registry():
-    assert set(BASELINE_AGENTS) | {"probabilistic"} == set(AGENT_FACTORIES)
+    assert set(BASELINE_AGENTS) | {"probabilistic", "oracle", "datagenetics"} == set(AGENT_FACTORIES)
     for name in AGENT_FACTORIES:
         assert make_agent(name).name == name
     with pytest.raises(ValueError):
@@ -130,3 +130,17 @@ def test_plus_variant_keeps_targets_of_other_ship():
         remaining.add(cell)
         obs.apply(ShotOutcome(cell, ShotResult.MISS))
     assert remaining == {(3, 1), (2, 0), (2, 2)}
+
+
+@pytest.mark.parametrize("config_name", list(CONFIGS))
+def test_datagenetics_agent_plays_with_independent_density(config_name):
+    """Karşılaştırma ajanı (DataGenetics yoğunluğu) oyunları hatasız bitirir ve her kararı yaklaşık
+    yöntemle (gemiler ayrı sayılarak) verir."""
+    config = CONFIGS[config_name]
+    agent = make_agent("datagenetics")
+    for seed, board in generate_boards(config, 30):
+        result = play_game(agent, board, agent_seed=seed)
+        cells = [o.cell for o in result.history]
+        assert len(cells) == len(set(cells)) and result.hits == config.total_ship_cells
+        assert agent.method_counts["approx"] == result.shots
+        assert agent.method_counts["exact"] == agent.method_counts["monte_carlo"] == 0

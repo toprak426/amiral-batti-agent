@@ -1,13 +1,17 @@
 # Gemi yerleşimlerinin CSP olarak modellenmesi ve geri izlemeli çözücü
 
-> Sorumlu: **Emir Mutlu** — 1. hafta: CSP incelemesi ve kısıt listesi · 2. hafta: CSP modeli ve örnek ·
-> 3. hafta: 6×6'da bütün tutarlı yerleşimleri bulan geri izlemeli çözücü
+> Sorumlu: **Emir Mutlu** — 6. hafta: CSP incelemesi ve kısıt listesi · 7. hafta: CSP modeli ve örnek ·
+> 8. hafta: 6×6'da bütün tutarlı yerleşimleri bulan geri izlemeli çözücü · 9. hafta: kısıt yayılımı,
+> budama ve çözüm süreleri (§5) · 10. hafta: tutarlı yerleşim örnekleyicisi, Furkan ile (§6) ·
+> 11. hafta: tam sayım ile örnekleme farkları ve süre grafiği (§7) · 12. hafta öncesi: örnekleyicinin
+> yenilenmesi, isabet kapsamalı örnekleme (§6)
 >
-> Kod: `amiral_batti/csp/model.py`, `amiral_batti/csp/solver.py` · Testler: `tests/test_csp.py`
+> Kod: `amiral_batti/csp/model.py`, `amiral_batti/csp/solver.py`, `amiral_batti/sampling.py` ·
+> Testler: `tests/test_csp.py`, `tests/test_sampling.py`
 
 ---
 
-## 1. Kısıt tatmini problemi (CSP) nedir? (1. hafta incelemesi)
+## 1. Kısıt tatmini problemi (CSP) nedir? (6. hafta incelemesi)
 
 AIMA Bölüm 6'ya göre bir CSP üç bileşenden oluşur:
 
@@ -37,7 +41,7 @@ olasılıkları çözümlerin sayılmasıyla hesaplanır (bkz. `04_olasilik_yont
 
 ---
 
-## 2. Amiral Battı'nın kısıtları (1. hafta)
+## 2. Amiral Battı'nın kısıtları (6. hafta)
 
 | Kod | Ad | Tür | Açıklama |
 |---|---|---|---|
@@ -54,7 +58,7 @@ A1 ile B1 **farklı gemilere** aittir (bu örnek `tests/test_probability.py` iç
 
 ---
 
-## 3. CSP modeli (2. hafta)
+## 3. CSP modeli (7. hafta)
 
 Gözlem: ıskalanan hücreler `M`, isabet alan hücreler `H`, batan gemiler `B` (hücreleri `cells(B)`).
 Aktif isabetler: `H_a = H \ cells(B)`.
@@ -137,7 +141,7 @@ gemilere "küçük numaralı değişken, küçük numaralı konum" sırası koya
 
 ---
 
-## 4. Geri izlemeli çözücü (3. hafta)
+## 4. Geri izlemeli çözücü (8. hafta)
 
 ```
 ARA(atama, alanlar, dolu_hücreler):
@@ -182,8 +186,8 @@ statik sıra (uzun gemi önce) zaten en küçük alanlı değişkeni seçmektedi
 | 10×10 (5, 4, 3, 3, 2) | pratikte imkânsız | ~30 dk (tahmini) | **≈ 15 milyar** |
 
 Bu tablo öneri metnindeki "10×10'da yerleşim sayısı milyarlar düzeyine çıkar" iddiasını sayısal
-olarak doğrular. Olasılıksal ajan bu hesabı her atışta yapacağından 10×10'da Monte Carlo
-örnekleme gerekir (10. hafta).
+olarak doğrular. Olasılıksal ajan bu hesabı her atışta yapacağından 8×8 ve 10×10'da Monte Carlo
+örnekleme kullanılır (§6).
 
 **Doğrulama** (`tests/test_csp.py`)
 
@@ -208,12 +212,124 @@ print(cozucu.stats)                      # düğüm, budama, çözüm sayısı, 
 
 ---
 
-## 5. Sonraki adımlar
+## 5. Kısıt yayılımı, budama ve çözüm süreleri (9. hafta)
 
-- **8. hafta (plana göre):** CSP'nin oyun içinde her atıştan sonra kurulması (tamamlandı:
-  `BattleshipCSP.from_observation`).
-- **10. hafta:** 10×10 için Monte Carlo. Dikkat: geri izlemeli aramayı rastgele değer sırasıyla
-  çalıştırıp ilk çözümü almak **düzgün dağılımlı örnek vermez** (az çözümlü dallar fazla seçilir).
-  Düzgün örnek için seçenekler: (a) önselden üretip gözlemlerle çelişenleri reddetmek (az isabet
-  varken hızlı), (b) CSP ile kısıtlı üretim + önem ağırlıklandırma, (c) MCMC. 6×6'da tam sonuçla
-  karşılaştırılarak seçilecek.
+> Sorumlu: **Emir Mutlu** · Betik: `experiments/solver_timing.py` · Sonuç: `results/solver_timing.md`
+
+Çözücüdeki hızlandırmalar: **ileri kontrol** (bir gemi yerleşince diğer gemilerin alanlarından
+çakışan konumlar hemen silinir, K2), **isabet kapsama budaması** (kaplanmamış bir isabeti kalan hiçbir
+konum kaplayamıyorsa dal kesilir, K5), **MRV** ve **simetri kırma**; çakışma testi bit maskesiyle tek
+işlemdir. Etkisi §4'teki tabloda: denenen durum 85.108 → 30.055.
+
+Boş tahtada ölçülen süreler (tek süreç):
+
+| Tahta ve filo | Tutarlı yerleşim | Sayım | Bütün yerleşimleri listeleme |
+|---|---:|---:|---:|
+| 6×6 (3, 2, 2) | 56.824 | 0,010 sn | 0,106 sn |
+| 8×8 (4, 3, 3, 2) | 19.999.324 | 1,46 sn | (çok büyük) |
+| 10×10 (5, 4, 3, 3, 2) | ≈ 15 milyar | ≈ 18 dk (tahmin) | – |
+
+Oyun sırasında ise yerleşim sayısı hızla düşer: 6×6'da gerçek oyunlardan alınan 229 konumda tam
+sayım ortalama **31 ms** sürdü (`results/sampling_vs_exact.md`).
+
+## 6. Gözlemlerle tutarlı rastgele yerleşim örnekleyicisi (10. hafta)
+
+> Sorumlular: **Emir Mutlu** (örnekleyici), **Furkan Aydın** (ajana eklenmesi, `docs/04` §5) ·
+> Kod: `amiral_batti/sampling.py` · Testler: `tests/test_sampling.py`
+
+**Sorun.** Geri izlemeli aramayı rastgele değer sırasıyla çalıştırıp ilk çözümü almak düzgün
+dağılımlı örnek **vermez**: az çözümü olan dallardaki yerleşimler fazla seçilir. Olasılık tahmini
+için örneklerin bütün tutarlı yerleşimler üzerinde **eşit olasılıklı** olması gerekir.
+
+**Yöntem 1: reddetmeli örnekleme (aktif isabet yokken).** Her gemi kendi alanından (K1, K3, K4, K6
+uygulanmış konumlar) bağımsız ve eşit olasılıkla seçilir; gemiler çakışırsa örnek atılır. Öneri
+dağılımı alanların çarpımı üzerinde düzgün olduğundan, kabul edilen örnekler tutarlı yerleşimler
+üzerinde **tam olarak düzgündür**. Boş 10×10'da kabul oranı ~%39.
+
+**Yöntem 2: isabet kapsamalı reddetmeli örnekleme (aktif isabet varken).** Rastgele seçilen
+gemilerin isabetleri kaplama şansı düşüktür ve her yeni isabetle hızla azalır. Bu yüzden her tutarlı
+yerleşim tek biçimde iki parçaya ayrılır: isabetlere değen gemiler (**kapsama** `π`: bütün aktif
+isabetleri kaplayan, birbiriyle çakışmayan gemi–konum atamaları) ve hiçbir isabete değmeyen
+**serbest** gemiler.
+
+1. Bütün kapsamalar küçük bir aramayla sayılır: isabetler en az konumla kaplanandan başlayarak
+   sırayla ele alınır; henüz kaplanmamış her isabet için onu kaplayabilen her (kullanılmamış gemi,
+   önceki seçimlerle çakışmayan konum) seçeneği denenir.
+2. Bir kapsama `π`, serbest gemilerin alan boyutlarının çarpımı `B(π) = Π |D_j'|` ile orantılı
+   olasılıkla seçilir (`D_j'`: `j` gemisinin hiçbir isabete değmeyen konumları).
+3. Serbest gemiler `D_j'` içinden bağımsız ve eşit olasılıkla seçilir; çakışırlarsa (K2) örnek atılır.
+
+Bir yerleşimin üretilme olasılığı `B(π)/ΣB · Π 1/|D_j'| = 1/ΣB` olur: bütün tutarlı yerleşimler için
+aynıdır, yani kabul edilen örnekler **tam olarak düzgündür**. Kabul oranı yalnızca serbest gemilerin
+birbiriyle çakışma oranına bağlıdır, isabet sayısıyla düşmez. Kapsama sayısı 20.000'i aşacaksa (çok
+sayıda dağınık isabet) isabetlerin yalnızca bir kısmı bu yolla kaplanır, kalanların kaplanması örnekten
+sonra denetlenir. Örnekler yine tam düzgündür ama kabul oranı düşer. Ajanın gerçek oyunlarında bu
+sınıra nadiren ulaşılır: 10×10'da ana deneyin ilk 100 oyunundaki 962 isabetli Monte Carlo turunun 4'ünde
+(4–5 aktif isabet), 8×8'de hiç. Bu turlarda da istenen 1.000 örnek çekildi.
+
+**İlk sürüm ve neden değişti (12. hafta öncesi iyileştirme).** 10. haftadaki ilk sürüm ("çapalı"
+örnekleme) yalnızca bir isabeti garanti ediyordu: o isabeti kaplayan bir gemi seçiliyor, diğer
+gemiler rastgele konuyor ve kalan isabetlerin rastlantıyla kaplanması bekleniyordu. Bu da tam
+düzgündü, ama gerçek 10×10 oyunlarında kabul oranı aktif isabet sayısıyla hızla düştü; bazı turlarda
+istenen 1.000 örneğe ulaşılamadı ve ajan son çare yöntemine düştü. İki yöntem aynı gözlemlerde
+karşılaştırıldı (`experiments/compare_samplers.py`, `results/sampler_comparison.md`):
+
+| Aktif isabet | Tur | Kabul oranı (eski → yeni) | Süre, ms (eski → yeni) | 1.000 örneğe ulaşılamayan tur (eski → yeni) |
+|---|---:|---:|---:|---:|
+| 1 | 392 | %35,6 → %57,5 | 4,7 → 3,5 | 0 → 0 |
+| 2 | 267 | %22,0 → %62,3 | 9,1 → 3,3 | 0 → 0 |
+| 3 | 177 | %13,9 → %65,3 | 18,1 → 3,7 | 2 → 0 |
+| 4 | 96 | %11,8 → %65,8 | 28,2 → 5,2 | 2 → 0 |
+| 5+ | 30 | %0,6 → %72,3 | 206,5 → 9,1 | 18 → 0 |
+
+*10×10, ana deneyin ilk 100 oyununda Monte Carlo ile karar verilen ve aktif isabet bulunan 962 tur;
+iki yöntem aynı gözlemden 1.000 örnek ister (deneme bütçesi 200.000).* 8×8'de de görünüm aynı (396
+tur; eski yöntemde 5 turda 1.000 örneğe ulaşılamadı, yenisinde hiç). Eski yöntemde kabul oranı her
+yeni isabetle kabaca yarıya iniyor; yenisinde isabet sayısıyla düşmüyor. Ana deneyde 10×10'da son
+çare yöntemine düşülen karar sayısı 8.892'de 3'ten 8.915'te 0'a indi (`docs/08` §4).
+
+**Doğruluk (6×6'da tam sonuçla karşılaştırma, `results/sampling_vs_exact.md`):**
+
+- *Düzgünlük testi:* 3×3 (3, 2) için 36 yerleşim, 36.000 örnek → her yerleşim 948–1.052 kez
+  (beklenen 1.000); ki-kare 29,1 < 49,8 (35 sd, %5). Düzgün dağılım reddedilmez.
+- *Olasılık hatası:* gerçek oyunlardan 229 konumda, N = 1.000 örnekle ortalama en büyük hata 0,025,
+  ortalama mutlak hata 0,008; hata 1/√N hızında düşer (N = 10.000'de 0,008).
+- *Testler:* 8 rastgele 6×6 gözleminde 20.000 örnekle en büyük hata < 0,025; küçük örneklerde her
+  yerleşimin eşit sıklıkta üretildiği istatistiksel olarak sınanır.
+
+**Hız:** 10×10'da 1.000 örnekten olasılık haritası boş tahtada ~6 ms, oyun sırasındaki Monte Carlo
+turlarında medyan ~4 ms sürer (turların %90'ı 6 ms'nin, 3 ve daha çok aktif isabetle 11 ms'nin
+altında; en uzunu 45 ms, çok kapsamalı bir durum). Kapsamaların sayımında her isabeti kaplayabilen
+(gemi, konum) seçenekleri önceden çıkarılır ve dallanmada yalnızca bunlar taranır; bu, çıktıyı
+değiştirmeden en çok kapsamalı gerçek durumlarda sayımı ~3 kat hızlandırdı.
+
+```python
+from amiral_batti.sampling import ConsistentLayoutSampler, monte_carlo_map
+
+ornekleyici = ConsistentLayoutSampler(BattleshipCSP.from_observation(gozlem), seed=1)
+harita = ornekleyici.probability_map(1000)          # ProbabilityMap (tahmin)
+print(ornekleyici.stats.acceptance_rate)            # kabul oranı
+```
+
+## 7. Tam sayım ile örnekleme arasındaki farklar ve süre grafiği (11. hafta)
+
+> Sorumlu: **Emir Mutlu** · Betikler: `experiments/compare_exact_vs_sampling.py`,
+> `experiments/solver_timing.py` · Grafikler: `results/figures/ornekleme_vs_tam.png`,
+> `results/figures/cozucu_sure.png`
+
+![Çözücü süresi](../results/figures/cozucu_sure.png)
+
+- **Süre:** Tam sayımın süresi tahta büyüdükçe üstel artar (log eksende düz çizgi): (3, 2, 2)
+  filosuyla 4×4'te 1 ms, 10×10'da 0,32 sn; (4, 3, 3, 2) filosuyla 5×5'te 7 ms, 9×9'da 4,8 sn.
+  Monte Carlo (N = 1.000) ise bütün boyutlarda 2–10 ms'de kalır.
+- **Doğruluk:** Monte Carlo tahmini yansızdır; hatası yalnızca örnek sayısına bağlıdır (≈ 0,5/√N).
+  Kararlar: N = 1.000'de Monte Carlo'nun seçtiği hücre %80 oranında tam sayımın en iyi hücresiyle
+  aynıdır; farklı olduğunda olasılıkları birbirine çok yakın hücreler arasında seçim yapmıştır:
+  seçilen hücrenin gerçek olasılığı en iyiden ortalama yalnızca **0,002** düşüktür (N = 30'da bile
+  0,019). Bu yüzden atış sayısı örnek sayısından neredeyse etkilenmez (`docs/04` §6).
+
+![Örnekleme ve tam sayım](../results/figures/ornekleme_vs_tam.png)
+
+- **Sonuç: karma strateji.** Ajan alanların çarpımı 400.000'i aşmıyorsa tam sayım (kesin, 6×6'da
+  her tur), aşıyorsa Monte Carlo kullanır. 8×8 ve 10×10'da oyun ilerleyip yerleşim sayısı düşünce
+  kendiliğinden tam sayıma geçer (kullanım oranları: `results/main_method_usage.md`).

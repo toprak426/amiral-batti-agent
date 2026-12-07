@@ -2,12 +2,15 @@
 
 *Grup 2 · Amiral Battı: Olasılıksal Gemi Bulma Ajanı*
 
-Görev tablosundaki ilk üç haftalık işin (G, H, I sütunları) **tamamı bitti**. Aşağıdaki tablo
-her görevi, onu karşılayan dosyalarla eşleştirir; sunumda her üye kendi satırını anlatabilir.
+Görev tablosundaki **6.–11. haftaların işi tamamlandı** (okul haftaları; 12. hafta rapor ve demo videosu, 13.–14. haftalar sunum). Aşağıdaki
+tablolar her görevi, onu karşılayan dosyalarla eşleştirir; sunumda her üye kendi satırını
+anlatabilir.
 
 ## 1. Görev → çıktı eşlemesi
 
-| Üye | 1. görev | 2. görev | 3. görev |
+### 1.1 6.–8. hafta
+
+| Üye | 6. hafta | 7. hafta | 8. hafta |
 |---|---|---|---|
 | **Emir Mutlu** | ✅ CSP incelendi, Amiral Battı kısıtları (K1–K6) listelendi → `docs/03_csp_modeli.md` §1–2 | ✅ Yerleşimler CSP olarak modellendi, değişken/alan/kısıtlar örnekle yazıldı → `docs/03` §3, `amiral_batti/csp/model.py` | ✅ 6×6'da gözlemlerle tutarlı **bütün** yerleşimleri bulan geri izlemeli çözücü (MRV + ileri kontrol + simetri kırma) → `amiral_batti/csp/solver.py`, `tests/test_csp.py` |
 | **Toprak Gürsoy** | ✅ Python ortamı (venv, `requirements.txt`, `pyproject.toml`); tahta, gemi yerleştirme, atış, ıskalama/isabet/battı kuralları → `amiral_batti/board.py`, `config.py` | ✅ Ortak ajan yapısı ve oyun döngüsü; kurallar testlerle doğrulandı → `agents/base.py`, `game.py`, `observation.py`, `tests/test_board.py`, `tests/test_game.py` | ✅ Oyun kaydı (JSON) ve tekrar oynatma; Streamlit demo iskeleti → `recording.py`, `cli.py`, `app/streamlit_app.py` |
@@ -15,23 +18,42 @@ her görevi, onu karşılayan dosyalarla eşleştirir; sunumda her üye kendi sa
 | **Recep Eray Genç** | ✅ Kurallara uygun, düzgün dağılımlı rastgele tahta üretimi (6×6, 8×8, 10×10 ve gemi setleri), sabit tohum → `amiral_batti/generator.py`, `tests/test_generator.py` | ✅ Rastgele ve hunt-target ajanları; her biri her tahtada 200'er oyunda test edildi → `agents/random_agent.py`, `agents/hunt_target.py`, `tests/test_agents.py` | ✅ Baseline'lar 3 tahtada 1.000'er oyunda çalıştırıldı; ortalama/medyan tabloya geçirildi → `experiments/run_baselines.py`, `results/baseline_summary.md` |
 | **Bertuğ Has** | ✅ Stanford Go ve Trip Planner + DataGenetics özetlendi; PEAS ve ortam özellikleri yazıldı → `docs/01_ilgili_calismalar.md`, `docs/02_peas_ve_ortam.md` · ✅ GitHub deposu → github.com/toprak426/amiral-batti-agent | ✅ Aynı tahtalarda 1.000 oyun çalıştırıp atış ve süreyi kaydeden deney betiği; metrikler kesinleşti → `amiral_batti/experiment.py`, `docs/05_degerlendirme_metrikleri.md` | ✅ Raporun problem tanımı ve ilgili çalışmalar bölümleri; baseline grafikleri → `docs/06_rapor_taslagi.md`, `experiments/plot_baselines.py`, `results/figures/` |
 
-Proje önerisindeki çalışma planına göre: **6. hafta ✅, 7. hafta ✅, 8. hafta ✅** (CSP modeli ve
-6×6'da bütün yerleşimlerin hesaplanması), **9. hafta ✅** (olasılıksal ajan, aşağıdaki §1.1).
-Sıradaki iş 10. hafta: Monte Carlo örnekleme ve oracle ajanı.
+### 1.2 9.–11. hafta
 
-### 1.1 9. hafta: olasılıksal ajan
+| Üye | 9. hafta | 10. hafta | 11. hafta |
+|---|---|---|---|
+| **Emir Mutlu** | ✅ Çözücü kısıt yayılımı (ileri kontrol, isabet kapsama budaması) ve budamayla hızlandırıldı; 6×6 ve 8×8 çözüm süreleri ölçüldü → `docs/03` §5, `results/solver_timing.md` | ✅ Gözlemlerle tutarlı **düzgün dağılımlı** rastgele yerleşim örnekleyicisi (Furkan ile); doğruluğu 6×6'da tam sonuçla karşılaştırıldı → `amiral_batti/sampling.py`, `tests/test_sampling.py`, `docs/03` §6 | ✅ Tam sayım ile örnekleme farkları incelendi; çözücünün tahta boyutuna göre süre grafiği → `experiments/compare_exact_vs_sampling.py`, `experiments/solver_timing.py`, `results/figures/ornekleme_vs_tam.png`, `results/figures/cozucu_sure.png`, `docs/03` §7 |
+| **Toprak Gürsoy** | ✅ Demoda tahta, atışlar ve batan gemiler görselleştirildi; bütün ajanlar (olasılıksal ve oracle dahil) arayüze bağlandı → `app/streamlit_app.py` | ✅ Her hücrenin gemi olasılığını gösteren ısı haritası (her tahtada, her ajanla); **kullanıcının ajana karşı oynadığı mod** → "Ajana karşı oyna" sekmesi, `docs/07` §6 | ✅ Hamleler adım adım izlenebiliyor (canlı oyun, iki ajan yarışı, kayıt izleme + o andaki olasılık haritası); ajan ve tahta boyutu seçenekleri → `docs/07` §6 |
+| **Furkan Aydın** | ✅ Olasılıksal ajan: her atıştan sonra olasılıkları günceller, en olası hücreye ateş eder; 6×6'da ilk deney → `amiral_batti/agents/probabilistic.py`, `results/probabilistic_6x6_summary.md` | ✅ 8×8 ve 10×10 için Monte Carlo örnekleme ajana eklendi (Emir ile); büyük tahtalarda ilk sonuçlar → `docs/04` §5, `results/sample_size_summary.md` | ✅ Örnek sayısının atış sayısına ve karar süresine etkisi ölçüldü; N = 1.000 seçildi → `experiments/sample_size_study.py`, `results/figures/ornek_sayisi.png`, `docs/04` §6 |
+| **Recep Eray Genç** | ✅ Hunt-target'a dama deseni (parite) varyantı eklendi ve normal hâliyle karşılaştırıldı → `amiral_batti/agents/hunt_target.py`, `results/baseline_summary.md` | ✅ İki ajanın ayrı tahtalarda aynı anda (sırayla) oynadığı **ikili karşılaştırma (maç) modu**; rövanşlı kazanma oranı → `amiral_batti/match.py`, `python -m amiral_batti match`, demoda "İki ajan yarışı" | ✅ Bütün ajanlar üç tahtada 1.000'er oyunluk **ana deneyde**; atış, karar süresi ve kazanma oranları kaydedildi → `experiments/run_main_experiment.py`, `results/main_games.csv`, `results/main_summary.md` |
+| **Bertuğ Has** | ✅ **Üst sınır (oracle) ajanı**: ilk isabette geminin tamamı açıklanır; baseline'larla karşılaştırıldı → `amiral_batti/agents/oracle.py`, `results/main_summary.md` | ✅ Ara sonuçlar toplanıp ilerleme özeti hazırlandı (bu belge); ajanların en çok zorlandığı tahtalar incelendi → `experiments/analyze_hard_boards.py`, `results/hard_boards.md` | ✅ Ana deney tabloları ve grafikleri: atış sayısı dağılımı, karar süresi, kazanma oranı → `experiments/plot_main_results.py`, `results/figures/ana_*.png`, `docs/08_ana_deney_sonuclari.md` |
 
-Öneri: *"Her hücre için gemi olasılığı hesaplayan olasılıksal ajan geliştirilecek, ajan en olası
-hücreye atış yapacak."*
+### 1.3 Ana deneyden sonra yapılan düzeltmeler (12. hafta öncesi)
 
-| İş | Durum | Dosyalar |
-|---|---|---|
-| `ProbabilisticAgent`: her turda CSP → bütün tutarlı yerleşimler → hücre olasılığı → en olası hücreye ateş; boş tahta haritası önbellekte | ✅ | `amiral_batti/agents/probabilistic.py` |
-| Büyük tahtada geçici koruma: yerleşim sayısı çok büyükse o turda DataGenetics tarzı yaklaşık yöntem (10. haftada yerini Monte Carlo alacak) | ✅ | aynı dosya, `docs/04` §5 |
-| Ajan kaydı; CLI ve Streamlit demosunda seçilebilir; demoda yöntem/yerleşim sayısı ve 8×8/10×10 haritası | ✅ | `agents/__init__.py`, `cli.py`, `app/streamlit_app.py` |
-| Testler (her atış en olası hücre, isabet → komşu, öneri örneği, önbellek, tekrarlanabilirlik, büyük tahta, baseline'dan iyi) | ✅ | `tests/test_probabilistic.py` |
-| 6×6'da 1.000 oyun, baseline'larla aynı tahtalarda; tablo, ikili karşılaştırmalar, grafik | ✅ | `experiments/run_probabilistic.py`, `experiments/plot_probabilistic.py`, `results/probabilistic_6x6_summary.md`, `results/figures/olasiliksal_6x6.png` |
-| Belgeler: yöntem ve sonuç | ✅ | `docs/04` §5, `docs/06` §4, `docs/05`, `docs/07`, `README.md` |
+12. haftanın rapor ve video işlerine geçmeden önce ana deneyde görülen zayıf noktalar ele alındı
+(sorumlu: Emir Mutlu; ayrıntı `docs/04` §7):
+
+- ✅ **Monte Carlo örnekleyicisi yenilendi:** ilk sürümde aktif isabet sayısı arttıkça kabul oranı
+  çöküyor, bazı turlarda istenen örnek sayısına ulaşılamıyordu. Yeni "isabet kapsamalı" yöntem yine
+  tam düzgün; kabul oranı isabet sayısıyla düşmüyor, 10×10'da karar süresi atış başına 20,3'ten
+  17,1 ms'ye indi → `amiral_batti/sampling.py`, `docs/03` §6, `results/sampler_comparison.md`.
+  Etkilenen bütün deneyler yeniden çalıştırıldı (6×6 sonuçları değişmedi; orada her tur tam sayım).
+- ✅ **DataGenetics ile aynı ortamda karşılaştırma:** makalenin olasılık yoğunluğu yöntemi ajan olarak
+  eklendi (`datagenetics`) ve olasılıksal ajanla aynı 3.000'er tahtada oynatıldı. Atış sayısı neredeyse
+  aynı (yalnızca 8×8'de ajanımız 0,3 atış iyi); makaledeki medyan 42 bizim ortamımızda bu yöntemle de
+  çıkmıyor (44) → `experiments/datagenetics_comparison.py`, `results/datagenetics_comparison.md`.
+- ✅ **Açgözlü kurala iki iyileştirme denendi** (küçük gemi ağırlıklı arama, iki adım ileri bakış);
+  ikisi de anlamlı kazanç vermedi, benimsenmedi. Ağırlıklandırma en iyi hâlinde −0,43 ± 0,51 atış;
+  her turda ileri bakış ajanı 3,1 atış kötüleştirdi → `experiments/search_rule_trials.py`,
+  `results/search_rule_trials.md`.
+- ✅ **Küçük hatalar:** demoda ve komut satırında binlik ayırıcı, hücre listesindeki virgülleri de
+  noktaya çeviriyordu ("E4, D5" → "E4. D5"); boş tahtanın ısı haritası ajanın kullandığı haritadan
+  farklı (daha az örnekli) hesaplanıyordu; tahta üretimi açıklamasındaki bir yanlış düzeltildi.
+
+Proje önerisindeki çalışma planına göre: **6.–11. haftalar ✅** (oyun ortamı ve tahta üretimi,
+baseline'lar, CSP ve tam sayım, olasılıksal ajan, Monte Carlo ve oracle, bütün ajanların 3 tahtada
+1.000'er oyunluk karşılaştırması). 12. haftanın grafik ve demo işleri de büyük ölçüde hazır. Sıradaki
+iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
 
 ## 2. Öne çıkan sonuçlar (sunum için)
 
@@ -47,16 +69,33 @@ hücreye atış yapacak."*
    "büyük tahtada tam arama imkânsız" sonucunun bizdeki karşılığı.
 5. **Öneri örneği çalışıyor:** D4 isabet, C4 ve D3 ıskalama → 4.266 yerleşim, E4 = D5 = 0,575;
    F4 de ıskalama olunca D5 = 0,70 > E4 = 0,45 (`results/figures/olasilik_haritalari_6x6.png`).
-6. **Kalite:** 159 otomatik test; CSP çözücü kaba kuvvet sayımıyla birebir aynı sonucu veriyor.
-7. **Olasılıksal ajan (9. hafta), 6×6, aynı 1.000 tahta:** ortalama **18,03** atış (medyan 18, en kötü
-   27). En güçlü baseline 20,22'de kalıyor; fark 2,19 atış (%10,8). Aynı tahtada oyunların %63,6'sında
-   daha iyi, %29,8'inde daha kötü. Bedeli karar süresi: atış başına ~9 ms
-   (`results/probabilistic_6x6_summary.md`, `results/figures/olasiliksal_6x6.png`).
-8. **Ön sonuç, 8×8 ve 10×10 (100'er oyun, oyunun başında geçici yaklaşık yöntemle):** olasılıksal ajan
-   8×8'de 30,3 (en güçlü baseline 35,3; %14,1 daha az), 10×10'da 45,8 (51,98; %11,9 daha az) atış.
-   Karar süresi atış başına ~170 ms (8×8) ve ~80 ms (10×10). Resmî sonuç Monte Carlo'dan sonra.
+6. **Kalite:** 191 otomatik test; CSP çözücü kaba kuvvet sayımıyla, Monte Carlo örnekleyici tam
+   sayımla tutarlı (düzgünlük testi geçiyor, N = 1.000'de en büyük hata ~0,025).
+7. **Ana deney (6 ajan × 3 tahta × 1.000 oyun, aynı tahtalar):** olasılıksal ajan bütün tahtalarda
+   en güçlü baseline'ı geçiyor ve fark tahta büyüdükçe artıyor:
 
-## 3. Sunum akışı önerisi (~10–12 dk)
+   | | 6×6 | 8×8 | 10×10 |
+   |---|---:|---:|---:|
+   | En güçlü baseline | 20,22 | 35,48 | 53,73 |
+   | **Olasılıksal ajan** | **18,03** (−%10,8) | **29,06** (−%18,1) | **45,01** (−%16,2) |
+   | Oracle (üst sınır) | 16,54 | 27,36 | 42,48 |
+   | Kapatılan fark (baseline → oracle) | %60 | %79 | %78 |
+   | Maç kazanma oranı (olasılıksal vs en güçlü baseline) | 0,65 | 0,78 | 0,75 |
+
+   Ayrıntı ve grafikler: `docs/08_ana_deney_sonuclari.md`.
+8. **Monte Carlo:** 10×10'da 1.000 örnekli harita ~4–6 ms; örnek sayısı (25–2.000) atış sayısını
+   neredeyse etkilemiyor, N = 1.000 doğruluk için seçildi (`docs/04` §6). 10×10'da kararların %45'i
+   Monte Carlo, %55'i tam sayımla veriliyor; son çare yöntemine hiç düşülmüyor.
+9. **Zor tahtalar:** zorluk tahtadan çok arama yolundan geliyor; kenara yerleşmiş gemiler ajanı
+   zorluyor, en uzun oyunlarda zaman hep son kalan 2'lik gemiyi ararken kaybediliyor (`docs/08` §5).
+10. **Dikkat (DataGenetics):** makale olasılık yoğunluğu yöntemi için medyan 42 bildiriyor; bizim ajanımız
+    medyan 44 (oracle 42). Makalenin yöntemi aynı ortamda oynatıldığında o da medyan 44 veriyor ve
+    ortalamada ajanımızla aynı (yalnızca 8×8'de ajanımız 0,3 atış iyi). Yani fark yöntemden değil
+    ortamdan geliyor. Sunumda şunu da dürüstçe söyleyin: atış sayısında tam olasılık hesabımız, gemileri
+    ayrı sayan çok daha ucuz yöntemden belirgin biçimde iyi değil; farkı olasılıkların doğruluğunda
+    (`docs/04` §7).
+
+## 3. Sunum akışı önerisi (~15 dk)
 
 | # | Slayt | Kim | Malzeme |
 |---|---|---|---|
@@ -69,8 +108,13 @@ hücreye atış yapacak."*
 | 7 | Geri izlemeli çözücü ve yerleşim sayıları (6×6 → 10×10) | Emir | `docs/03` §4 tablolar |
 | 8 | Olasılık tanımı, elle hesaplanan örnekler | Furkan | `docs/04` §2–3 |
 | 9 | Olasılık haritaları (öneri örneği) | Furkan | `olasilik_haritalari_6x6.png` |
-| 10 | **Canlı demo** | Toprak | aşağıdaki komutlar |
-| 11 | Sonraki haftalar | herkes | §4 |
+| 10 | Monte Carlo örnekleyici ve tam sayımla karşılaştırma | Emir | `docs/03` §6–7, `cozucu_sure.png`, `ornekleme_vs_tam.png` |
+| 11 | Olasılıksal ajan + Monte Carlo, örnek sayısı deneyi | Furkan | `docs/04` §5–6, `ornek_sayisi.png` |
+| 12 | Oracle ve ana deney sonuçları | Bertuğ / Recep | `docs/08` §2, `ana_ortalama_atis.png`, `ana_tamamlanma.png` |
+| 13 | Maç modu ve kazanma oranları | Recep | `docs/08` §3, `ana_kazanma_orani.png` |
+| 14 | Zor tahtalar | Bertuğ | `docs/08` §5, `zor_tahtalar.png` |
+| 15 | **Canlı demo**: ajana karşı oyna, iki ajan yarışı | Toprak | aşağıdaki adımlar |
+| 16 | 12. hafta planı | herkes | §4 |
 
 **Canlı demo komutları** (proje klasöründe, sanal ortam açıkken):
 
@@ -78,26 +122,36 @@ hücreye atış yapacak."*
 streamlit run app/streamlit_app.py
 ```
 
-Arayüzde: 6×6 + Hunt-target seç → "10 atış" → soldan "CSP olasılık haritası"nı aç →
-"Gemileri göster" ile gerçek yerleşimi göster. Ardından ajanı "Olasılıksal ajan" yapıp "Yeni oyun":
-ajan her adımda haritadaki en olası hücreye ateş eder; "Ajan modu" satırı yerleşim sayısını gösterir. Yedek (internet/arayüz sorunu olursa) terminal demosu:
+Arayüzde:
+
+1. **Canlı oyun:** 10×10 + "Olasılıksal ajan" seç → soldan "Olasılık ısı haritası"nı aç → "10 atış".
+   Harita Monte Carlo ile hesaplanır; "Ajan modu" satırı yöntemi (Monte Carlo / tam sayım) gösterir.
+   "Gemileri göster" ile gerçek yerleşimi göster.
+2. **Ajana karşı oyna:** 6×6'da hocaya ya da bir arkadaşa ajana karşı birkaç atış yaptır;
+   "Ajanın haritası" ajanın sizin tahtanızda nereyi düşündüğünü gösterir.
+3. **İki ajan yarışı:** olasılıksal ajan ile en güçlü baseline'ı "Sonuna kadar" yarıştır.
+
+Yedek (arayüz sorunu olursa) terminal demosu:
 
 ```bash
 python -m amiral_batti csp --config 6x6 --hit D4 --miss C4 D3 F4
-python -m amiral_batti play --config 10x10 --agent hunt_target_plus --board-seed 3 --steps
-python -m amiral_batti play --config 6x6 --agent probabilistic --board-seed 3 --steps
+python -m amiral_batti match --config 10x10 --a probabilistic --b hunt_target_plus --seed 3
+python -m amiral_batti play --config 10x10 --agent oracle --board-seed 3 --steps
 python -m pytest
 ```
 
-## 4. Sonraki haftalar (öneriye göre)
+## 4. Sıradaki iş: 12. hafta (rapor ve demo), 13.–14. hafta sunum
 
-| Hafta | İş |
+| Üye | 12. hafta görevi |
 |---|---|
-| 9 ✅ | `ProbabilisticAgent`: CSP + olasılık fonksiyonu, en olası hücreye ateş (6×6 tam sayım) |
-| 10 | 8×8 / 10×10 için Monte Carlo örnekleme (düzgün örnekleme yöntemi seçimi); oracle ajanı |
-| 11 | Bütün ajanlar 3 tahtada 1.000'er oyun; atış sayısı, süre, kazanma oranı, oracle'a uzaklık |
-| 12 | Sonuç grafikleri, hata analizi; demoda iki ajanı yarıştırma (olasılıksal ajan demoda hazır) |
-| 13–14 | Final raporu, sunum, canlı demo |
+| Emir | Raporun yöntem bölümü: CSP modeli ve olasılık hesabı somut bir örnekle |
+| Toprak | Demo videosu; sunum için canlı demo akışının hazırlanıp denenmesi |
+| Furkan | Raporun olasılıksal ajan bölümü: bir oyundaki kararların adım adım örneklenmesi |
+| Recep | Raporun deney sonuçları bölümü: ana yöntemin baseline ve oracle ile karşılaştırmalı yorumu |
+| Bertuğ | Hata analizi ve etik değerlendirme; README; rapor bölümlerinin birleştirilmesi |
+
+Malzemenin tamamı hazır: `docs/08_ana_deney_sonuclari.md` (sonuçlar ve grafikler),
+`results/hard_boards.md` (hata analizi için zor tahtalar), `docs/03`, `docs/04` (yöntem).
 
 ## 5. Dikkat edilecek notlar
 

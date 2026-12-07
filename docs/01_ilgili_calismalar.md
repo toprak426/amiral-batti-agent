@@ -1,6 +1,6 @@
 # İlgili çalışmalar
 
-> Sorumlu: **Bertuğ Has** (1. hafta) · DataGenetics bölümü: **Furkan Aydın** ile ortak
+> Sorumlu: **Bertuğ Has** (6. hafta) · DataGenetics bölümü: **Furkan Aydın** ile ortak
 > Kaynaklar proje önerisindeki [1]–[5] numaralı kaynaklardır.
 
 Bu belge projenin dayandığı üç çalışmayı özetler ve her birinden neyi aldığımızı açıkça yazar.
@@ -124,7 +124,9 @@ baseline'larımızın literatürle uyumlu olduğunu gösterir.
    çözer; yalnızca çakışmayan, bütün gözlemlerle tutarlı **tam filo yerleşimlerini** sayar.
 2. DataGenetics isabetleri "büyük ağırlık" sezgiseliyle işler. Bizde isabet kapsama (K5) ve
    batmamışlık (K6) **kesin kısıtlardır**; bu, düzgün önsel dağılım altında tam sonsal olasılığı verir.
-3. Bu farkın atış sayısına etkisi projenin ölçeceği ana sorulardan biridir.
+3. Bu farkın atış sayısına etkisi projenin ölçeceği ana sorulardan biridir. *(Ölçüldü, 12. hafta
+   öncesi: iki yöntem aynı tahtalarda neredeyse aynı sayıda atış yapıyor; fark olasılıkların
+   doğruluğunda. Ayrıntı: `docs/04` §7, `results/datagenetics_comparison.md`.)*
 
 ---
 

@@ -1,6 +1,7 @@
 # Değerlendirme metrikleri ve deney protokolü
 
-> Sorumlu: **Bertuğ Has** (2. hafta: deney betiği ve metriklerin kesinleştirilmesi)
+> Sorumlu: **Bertuğ Has** (7. hafta: deney betiği ve metriklerin kesinleştirilmesi; 9. hafta: oracle
+> ajanı, M3) · M4'teki maç modu: **Recep Eray Genç** (10. hafta)
 >
 > Kod: `amiral_batti/experiment.py`, `experiments/run_baselines.py` · Testler: `tests/test_experiment.py`
 
@@ -41,29 +42,30 @@ kapatılan  =  -----------------------         (0 = baseline kadar, 1 = oracle k
 ```
 
 Ortalama atış sayıları üzerinden hesaplanır (`experiment.gap_closed`). **Baseline olarak en güçlü
-baseline (`hunt_target_plus`)** kullanılacak; böylece yöntemin katkısı abartılmaz. Rastgele ajana
-göre değer de ayrıca verilecek.
+baseline (`hunt_target_plus`)** kullanılır; böylece yöntemin katkısı abartılmaz. Rastgele ajana
+göre değer de ayrıca verilir. Oracle ajanı: `amiral_batti/agents/oracle.py` (Bertuğ Has, 9. hafta);
+sonuçlar `results/main_summary.md`.
 
 ### M4 — Kazanma oranı (ikili karşılaştırma)
 
-İki ajan **ayrı tahtalarda aynı anda** oynar; gemileri daha az atışta bitiren kazanır, eşitlik
-yarım galibiyet sayılır (sıra avantajı olmadığı varsayılır). A'nın her oyunu B'nin her oyunuyla
-eşleştirilerek
+İki ajan **ayrı tahtalarda aynı anda** oynar: gerçek oyundaki gibi sırayla birer atış yaparlar ve
+bütün gemileri önce batıran kazanır (`amiral_batti/match.py`, Recep Eray Genç, 10. hafta). İlk
+başlayan avantajlı olduğu için her eşleşme **rövanşla** iki kez oynanır: ikinci maçta tahtalar ve
+başlama sırası yer değiştirir. Ajanlar birbirini etkilemediğinden A başladığında A'nın kazanması
+`atış_A ≤ atış_B`, B başladığında `atış_A < atış_B` ile aynıdır; bu yüzden 1.000 maçın sonucu ana
+deneyin atış sayılarından yeniden oynatmadan hesaplanır (`match_win_rates`, `win_rate_matrix`). Bunun
+adım adım oynanan maçlarla aynı sonucu verdiği testlerde doğrulanır.
 
-```
-kazanma(A, B) = P(A < B) + 0,5 · P(A = B)
-```
+İstatistiksel karşılaştırma için ayrıca, A'nın her oyununu B'nin her oyunuyla eşleştiren
+`kazanma(A, B) = P(A < B) + 0,5 · P(A = B)` (Mann–Whitney; `experiment.win_rate`) ve **aynı tahtada**
+karşılaştırma (`paired_comparison`: A'nın daha az atış yaptığı tahta oranı, ortalama atış tasarrufu)
+kullanılır.
 
-tahmin edilir (`experiment.win_rate`; Mann–Whitney U istatistiğinin normalize hâli). Bütün
-`n × m` çift kullanıldığından tek bir rastgele eşleştirmeden daha kararlıdır.
-Ek olarak **aynı tahtada** karşılaştırma (`paired_comparison`): A'nın daha az atış yaptığı tahta
-oranı ve ortalama atış tasarrufu.
+### M5 — Doğruluk–hız ödünleşimi (Monte Carlo)
 
-### M5 — Doğruluk–hız ödünleşimi (Monte Carlo deneyinde)
-
-Örnek sayısı `N ∈ {10, 30, 100, 300, 1.000, 3.000}` için: ortalama atış sayısı (M1), atış başına
-süre (M2) ve 6×6'da tam olasılıklara göre hata (en büyük mutlak fark). Sonuç bir "atış sayısı –
-süre" eğrisi olarak çizilecek.
+Örnek sayısı `N ∈ {25, 50, 100, 250, 500, 1.000, 2.000}` için 8×8 ve 10×10'da ortalama atış sayısı
+(M1) ve atış başına süre (M2) (Furkan Aydın, `experiments/sample_size_study.py`); 6×6'da tam
+olasılıklara göre hata ve karar uyumu (Emir Mutlu, `experiments/compare_exact_vs_sampling.py`).
 
 ### İstatistiksel anlamlılık (öneri)
 
@@ -74,10 +76,15 @@ güven aralıklarının çok dışındadır (bkz. `results/baseline_summary.md`)
 ## 3. Kullanım
 
 ```bash
-python experiments/run_baselines.py                 # 3 tahta x 1.000 oyun x 4 ajan (birkaç saniye)
-python experiments/run_baselines.py --games 200 --configs 10x10 --agents random hunt_target
-python experiments/plot_baselines.py                # grafikler
+python experiments/run_main_experiment.py           # ANA DENEY: 6 ajan x 3 tahta x 1.000 oyun (16 çekirdekte ~10 dk)
+python experiments/decision_time.py                 # karar süresi, tek süreç
+python experiments/plot_main_results.py             # ana deney grafikleri
+python experiments/run_baselines.py                 # yalnızca baseline'lar (birkaç saniye)
 ```
+
+Paralel çalıştırma (`run_experiment_parallel`) oyunları işlemcilere böler; her oyunun tahtası ve ajan
+tohumu oyun numarasından türediği için sonuçlar sıralı çalıştırmayla birebir aynıdır. Karar süresi
+ise paralel çalışmada işlemci paylaşımı yüzünden yüksek ölçülür; bu yüzden ayrıca tek süreçte ölçülür.
 
 Programdan:
 
