@@ -160,8 +160,36 @@ tahtanın kendisinden değil, **ajanın arama yolundan** geliyor.
   için son aşamada bütün hücrelerin olasılığı düşük ve birbirine yakın kalıyor; açgözlü "en olası hücre"
   kuralı burada yavaşlıyor.
 
-**Hata analizi için öneriler (12. hafta):** son gemi kaldığında bilgi kazancına dayalı ya da dama desenli
-bir arama kuralı denenebilir; önerideki ek deney (gemileri bilerek zor yerlere, örneğin kenarlara
-yerleştiren rakip) bu bulgularla doğrudan test edilebilir. Bu yönde iki kural (küçük gemi ağırlıklı
-arama, iki adım ileri bakış) 12. hafta öncesi denendi; ikisi de anlamlı bir kazanç sağlamadı
-(`docs/04` §7).
+**Hata analizi için öneriler:** son gemi kaldığında bilgi kazancına dayalı ya da dama desenli bir arama
+kuralı denenebilir. Bu yönde iki kural (küçük gemi ağırlıklı arama, iki adım ileri bakış) 12. hafta
+öncesi denendi; ikisi de anlamlı bir kazanç sağlamadı (`docs/04` §7). Önerideki ek deney (gemileri
+bilerek zor yerlere, kenarlara yerleştiren rakip) 12. haftada yapıldı: §6.
+
+## 6. Ek deney: zor rakip (12. hafta)
+
+> Betik: `experiments/adversarial_experiment.py` · Sonuçlar: `results/adversarial_summary.md`,
+> `results/adversarial_games.csv` · Grafik: `results/figures/zor_rakip.png` · Ayrıntılı yorum: final
+> raporu (`docs/09_final_rapor.md` §8.4)
+
+Zor rakip (`amiral_batti/generator.py`, `adversarial_placements`) her tahta için 100 düzgün aday
+yerleşim çeker ve gemi hücrelerinin olasılıksal ajanın **boş tahta haritasındaki** olasılıkları toplamı
+en düşük olanı seçer: gemileri ajanın en son bakacağı kenar ve köşe hücrelerine kaydırır. Tahtalar
+kurallara uygundur ama düzgün dağılımlı değildir. Ajanlar aynı 1.000 zor tahtada oynadı (tohumlar ana
+deneyle aynı).
+
+| Ajan (ortalama atış) | 6×6: düzgün → zor | 8×8: düzgün → zor | 10×10: düzgün → zor |
+|---|---:|---:|---:|
+| Rastgele | 32,26 → 32,50 | 59,98 → 59,94 | 95,27 → 95,60 |
+| En güçlü baseline | 20,22 → 19,66 | 35,48 → 34,42 | 53,73 → 53,29 |
+| **Olasılıksal ajan** | 18,03 → **22,11** | 29,06 → **33,48** | 45,01 → **49,50** |
+| DataGenetics yoğunluğu | 17,95 → 21,76 | 29,61 → 33,75 | 44,82 → 49,60 |
+| Olasılıksal ajanın en güçlü baseline'a göre tasarrufu | +2,19 → **−2,44** | +6,42 → +0,95 | +8,73 → +3,79 |
+
+![Zor rakip](../results/figures/zor_rakip.png)
+
+- Zor rakip tahtalarında kenardaki gemi hücresi sayısı iki katından fazla (10×10'da 5,0 → 11,1).
+- Olasılıksal ajan (ve aynı önseli kullanan DataGenetics yöntemi) her tahtada ~4,5 atış kötüleşir;
+  rastgele ajan etkilenmez, en güçlü baseline biraz iyileşir (birbirine değen gemi azalır).
+- Olasılıksal ajan en güçlü baseline'ı 8×8 ve 10×10'da hâlâ geçer, 6×6'da gerisine düşer. Kazancın
+  arama kısmı önseli bilmekten gelir; önseli bilen bir rakip bu kısmı tersine çevirir. Hedefleme
+  üstünlüğü (kısıtların birlikte kullanılması) büyük tahtada korunur.

@@ -57,3 +57,29 @@ def test_uniform_over_fleets():
     assert len(counts) == 36
     for value in counts.values():
         assert abs(value - 1000) < 160   # ~5 standart sapma
+
+
+# --------------------------------------------------------------------------- zor rakip (ek deney)
+from amiral_batti.generator import (adversarial_placements, empty_board_probabilities,  # noqa: E402
+                                    placement_score)
+
+
+@pytest.mark.parametrize("name", ["6x6", "8x8"])
+def test_adversarial_boards_follow_rules_and_are_reproducible(name):
+    config = CONFIGS[name]
+    for i in range(5):
+        board = generate_board(config, seed=f"zor:{i}", placement="adversarial")
+        assert len(board.ship_cells) == config.total_ship_cells
+        Board(board.size, board.placements)
+        again = generate_board(config, seed=f"zor:{i}", placement="adversarial")
+        assert board.placements == again.placements
+
+
+def test_adversarial_boards_hide_ships_in_low_probability_cells():
+    config = CONFIGS["6x6"]
+    grid = empty_board_probabilities(config.size, config.ship_lengths)
+    rng_u, rng_a = random.Random(1), random.Random(1)
+    uniform = [placement_score(random_placements(6, config.ship_lengths, rng_u), grid) for _ in range(30)]
+    adversarial = [placement_score(adversarial_placements(6, config.ship_lengths, rng_a, candidates=50), grid)
+                   for _ in range(30)]
+    assert max(adversarial) < sum(uniform) / len(uniform)

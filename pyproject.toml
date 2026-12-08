@@ -20,7 +20,7 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 plots = ["matplotlib>=3.8"]
-app = ["streamlit>=1.35"]
+app = ["streamlit>=1.56", "altair>=5"]
 
 [tool.setuptools.packages.find]
 include = ["amiral_batti*"]

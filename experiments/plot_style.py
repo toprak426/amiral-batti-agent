@@ -23,6 +23,7 @@ AGENT_COLORS = {
     "hunt_target_plus": "#eda100",
     "probabilistic": "#7b4fd6",
     "oracle": "#e87ba4",
+    "datagenetics": "#5d6b7c",
 }
 AGENT_LABELS = {
     "random": "Rastgele",
@@ -31,6 +32,7 @@ AGENT_LABELS = {
     "hunt_target_plus": "Hunt-target + dama + batan gemi",
     "probabilistic": "Olasılıksal (CSP)",
     "oracle": "Oracle (üst sınır)",
+    "datagenetics": "DataGenetics yoğunluğu",
 }
 
 # Sıralı (sequential) mavi rampa: açık = düşük olasılık, koyu = yüksek.

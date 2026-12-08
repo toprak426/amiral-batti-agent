@@ -1,6 +1,23 @@
 [theme]
-# Sınıfta projeksiyonda okunaklı olması için açık tema.
+# Sınıfta projeksiyonda okunaklı olması için açık tema; lacivert vurgu rengi.
 base = "light"
+primaryColor = "#0b2e59"
+backgroundColor = "#f5f7fb"
+secondaryBackgroundColor = "#e9eff7"
+textColor = "#14213d"
+linkColor = "#1c5cab"
+borderColor = "#d9e1ec"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+headingFontSizes = ["2.1rem", "1.6rem", "1.3rem", "1.1rem", "1rem", "0.9rem"]
+headingFontWeights = [700, 700, 650, 600, 600, 600]
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef3f9"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
