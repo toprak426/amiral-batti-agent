@@ -2,7 +2,7 @@
 
 *Grup 2 · Amiral Battı: Olasılıksal Gemi Bulma Ajanı*
 
-Görev tablosundaki **6.–11. haftaların işi tamamlandı** (okul haftaları; 12. hafta rapor ve demo videosu, 13.–14. haftalar sunum). Aşağıdaki
+Görev tablosundaki **6.–12. haftaların işi tamamlandı** (okul haftaları; 13.–14. haftalar sunum). Aşağıdaki
 tablolar her görevi, onu karşılayan dosyalarla eşleştirir; sunumda her üye kendi satırını
 anlatabilir.
 
@@ -30,7 +30,7 @@ anlatabilir.
 
 ### 1.3 Ana deneyden sonra yapılan düzeltmeler (12. hafta öncesi)
 
-12. haftanın rapor ve video işlerine geçmeden önce ana deneyde görülen zayıf noktalar ele alındı
+12. haftanın rapor işlerine geçmeden önce ana deneyde görülen zayıf noktalar ele alındı
 (sorumlu: Emir Mutlu; ayrıntı `docs/04` §7):
 
 - ✅ **Monte Carlo örnekleyicisi yenilendi:** ilk sürümde aktif isabet sayısı arttıkça kabul oranı
@@ -50,10 +50,27 @@ anlatabilir.
   noktaya çeviriyordu ("E4, D5" → "E4. D5"); boş tahtanın ısı haritası ajanın kullandığı haritadan
   farklı (daha az örnekli) hesaplanıyordu; tahta üretimi açıklamasındaki bir yanlış düzeltildi.
 
-Proje önerisindeki çalışma planına göre: **6.–11. haftalar ✅** (oyun ortamı ve tahta üretimi,
+### 1.4 12. hafta
+
+Final raporu tek belgede toplandı: [`docs/09_final_rapor.md`](09_final_rapor.md), PDF'i
+`Amiral_Batti_Ajani_Final_Rapor.pdf` (`python tools/build_report.py`). Bölümler görev dağılımına göre
+yazıldı; her üyenin kendi bölümünü sunumdan önce okuyup gerekirse düzeltmesi önerilir.
+
+| Üye | 12. hafta görevi | Çıktı |
+|---|---|---|
+| **Emir Mutlu** | ✅ Raporun yöntem bölümü: CSP modeli ve olasılık hesabı somut bir örnekle | `docs/09` §4 (CSP, çözücü, hücre olasılığı, elle hesaplanan örnek, Monte Carlo) |
+| **Toprak Gürsoy** | ✅ Demo: video yerine sunumda **canlı demo** (grup kararı); demo arayüzü yeniden tasarlandı | `app/` (6 sayfa, SVG tahta, sonuç panosu), `docs/07` §6, `docs/09` §12.2, `tests/test_app.py` |
+| **Furkan Aydın** | ✅ Olasılıksal ajanın bir oyundaki kararları adım adım | `experiments/plot_game_walkthrough.py`, `results/game_walkthrough.md`, `results/figures/oyun_adim_adim.png`, `docs/09` §5 |
+| **Recep Eray Genç** | ✅ Deney sonuçları: ana yöntemin baseline ve oracle ile karşılaştırmalı yorumu | `docs/09` §6–7 |
+| **Bertuğ Has** | ✅ Hata analizi ve etik değerlendirme; README; bölümlerin birleştirilmesi | `docs/09` §8–9, `README.md`, `tools/build_report.py` |
+
+Ayrıca öneride "zaman kalırsa" diye geçen **zor rakip** ek deneyi yapıldı: gemiler ajanın boş tahtada
+en düşük olasılık verdiği hücrelere yerleştirilince olasılıksal ajan ~4,5 atış kötüleşiyor
+(`experiments/adversarial_experiment.py`, `results/adversarial_summary.md`, `docs/08` §6, `docs/09` §8.4).
+
+Proje önerisindeki çalışma planına göre: **6.–12. haftalar ✅** (oyun ortamı ve tahta üretimi,
 baseline'lar, CSP ve tam sayım, olasılıksal ajan, Monte Carlo ve oracle, bütün ajanların 3 tahtada
-1.000'er oyunluk karşılaştırması). 12. haftanın grafik ve demo işleri de büyük ölçüde hazır. Sıradaki
-iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
+1.000'er oyunluk karşılaştırması, final raporu, demo). Sıradaki iş 13.–14. hafta sunumu (§3–4).
 
 ## 2. Öne çıkan sonuçlar (sunum için)
 
@@ -69,7 +86,7 @@ iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
    "büyük tahtada tam arama imkânsız" sonucunun bizdeki karşılığı.
 5. **Öneri örneği çalışıyor:** D4 isabet, C4 ve D3 ıskalama → 4.266 yerleşim, E4 = D5 = 0,575;
    F4 de ıskalama olunca D5 = 0,70 > E4 = 0,45 (`results/figures/olasilik_haritalari_6x6.png`).
-6. **Kalite:** 191 otomatik test; CSP çözücü kaba kuvvet sayımıyla, Monte Carlo örnekleyici tam
+6. **Kalite:** 209 otomatik test; CSP çözücü kaba kuvvet sayımıyla, Monte Carlo örnekleyici tam
    sayımla tutarlı (düzgünlük testi geçiyor, N = 1.000'de en büyük hata ~0,025).
 7. **Ana deney (6 ajan × 3 tahta × 1.000 oyun, aynı tahtalar):** olasılıksal ajan bütün tahtalarda
    en güçlü baseline'ı geçiyor ve fark tahta büyüdükçe artıyor:
@@ -94,6 +111,10 @@ iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
     ortamdan geliyor. Sunumda şunu da dürüstçe söyleyin: atış sayısında tam olasılık hesabımız, gemileri
     ayrı sayan çok daha ucuz yöntemden belirgin biçimde iyi değil; farkı olasılıkların doğruluğunda
     (`docs/04` §7).
+11. **Zor rakip (sınırlılık):** gemiler ajanın en geç bakacağı kenar hücrelerine konunca olasılıksal
+    ajan ~4,5 atış kötüleşiyor, en güçlü baseline etkilenmiyor. Ajanın üstünlüğü 10×10'da 8,7'den 3,8
+    atışa iniyor, 6×6'da tersine dönüyor: ajanın gücü "rakip rastgele yerleştirir" varsayımına bağlı
+    (`docs/09` §8.4, `results/figures/zor_rakip.png`).
 
 ## 3. Sunum akışı önerisi (~15 dk)
 
@@ -112,9 +133,9 @@ iş 12. hafta sütunu: rapor bölümleri, hata analizi, demo videosu.
 | 11 | Olasılıksal ajan + Monte Carlo, örnek sayısı deneyi | Furkan | `docs/04` §5–6, `ornek_sayisi.png` |
 | 12 | Oracle ve ana deney sonuçları | Bertuğ / Recep | `docs/08` §2, `ana_ortalama_atis.png`, `ana_tamamlanma.png` |
 | 13 | Maç modu ve kazanma oranları | Recep | `docs/08` §3, `ana_kazanma_orani.png` |
-| 14 | Zor tahtalar | Bertuğ | `docs/08` §5, `zor_tahtalar.png` |
-| 15 | **Canlı demo**: ajana karşı oyna, iki ajan yarışı | Toprak | aşağıdaki adımlar |
-| 16 | 12. hafta planı | herkes | §4 |
+| 14 | Zor tahtalar ve zor rakip deneyi | Bertuğ | `docs/09` §8, `zor_tahtalar.png`, `zor_rakip.png` |
+| 15 | **Canlı demo**: canlı oyun, ajana karşı oyna, iki ajan yarışı | Toprak | aşağıdaki adımlar |
+| 16 | Etik, sınırlılıklar, sonuç | herkes | `docs/09` §9–10 |
 
 **Canlı demo komutları** (proje klasöründe, sanal ortam açıkken):
 
@@ -124,12 +145,20 @@ streamlit run app/streamlit_app.py
 
 Arayüzde:
 
-1. **Canlı oyun:** 10×10 + "Olasılıksal ajan" seç → soldan "Olasılık ısı haritası"nı aç → "10 atış".
-   Harita Monte Carlo ile hesaplanır; "Ajan modu" satırı yöntemi (Monte Carlo / tam sayım) gösterir.
-   "Gemileri göster" ile gerçek yerleşimi göster.
-2. **Ajana karşı oyna:** 6×6'da hocaya ya da bir arkadaşa ajana karşı birkaç atış yaptır;
-   "Ajanın haritası" ajanın sizin tahtanızda nereyi düşündüğünü gösterir.
-3. **İki ajan yarışı:** olasılıksal ajan ile en güçlü baseline'ı "Sonuna kadar" yarıştır.
+Ayarlar (tahta, ajan, gemi yerleşimi, gemileri göster, ısı haritası) soldaki menüdedir ve bütün
+sayfalar için geçerlidir; sayfalar üstteki gezinme çubuğundan açılır.
+
+1. **Canlı oyun:** soldan 10×10 + "Olasılıksal ajan" seç, "Olasılık ısı haritası"nı aç → "10 atış"
+   (ya da hız "Normal"de **Oynat**). Hücrelerdeki sayılar olasılıklardır; kesikli yeşil çerçeve en olası
+   hücre. Sağdaki "Ajanın son kararı" kartı hücreyi, yöntemi (Monte Carlo / tam sayım), olasılığı ve
+   kaç yerleşime dayandığını gösterir. "Gizli gemileri göster" ile gerçek yerleşim açılır.
+2. **Ajana karşı:** 6×6'da hocaya ya da bir arkadaşa ajanın tahtasına tıklayarak birkaç atış yaptır;
+   "Ajanın düşüncesini göster" ajanın sizin tahtanızda nereyi düşündüğünü gösterir.
+3. **Ajan yarışı:** olasılıksal ajan ile en güçlü baseline'ı "Sonuna kadar" yarıştır.
+4. **Sonuçlar:** ana deneyin özeti (kartlar, grafik, tablo) tahta seçilerek gösterilir; slayt yerine
+   buradan anlatılabilir.
+5. İsteğe bağlı: soldan "Zor rakip" yerleşimini seçip aynı oyunu tekrarla (ajan kenar gemilerinde
+   zorlanır, §2 madde 11).
 
 Yedek (arayüz sorunu olursa) terminal demosu:
 
@@ -140,18 +169,14 @@ python -m amiral_batti play --config 10x10 --agent oracle --board-seed 3 --steps
 python -m pytest
 ```
 
-## 4. Sıradaki iş: 12. hafta (rapor ve demo), 13.–14. hafta sunum
+## 4. Sıradaki iş: 13.–14. hafta sunum
 
-| Üye | 12. hafta görevi |
-|---|---|
-| Emir | Raporun yöntem bölümü: CSP modeli ve olasılık hesabı somut bir örnekle |
-| Toprak | Demo videosu; sunum için canlı demo akışının hazırlanıp denenmesi |
-| Furkan | Raporun olasılıksal ajan bölümü: bir oyundaki kararların adım adım örneklenmesi |
-| Recep | Raporun deney sonuçları bölümü: ana yöntemin baseline ve oracle ile karşılaştırmalı yorumu |
-| Bertuğ | Hata analizi ve etik değerlendirme; README; rapor bölümlerinin birleştirilmesi |
-
-Malzemenin tamamı hazır: `docs/08_ana_deney_sonuclari.md` (sonuçlar ve grafikler),
-`results/hard_boards.md` (hata analizi için zor tahtalar), `docs/03`, `docs/04` (yöntem).
+- Her üye final raporundaki kendi bölümünü okuyup gerekirse düzeltir (§1.4); düzeltmeden sonra PDF
+  `python tools/build_report.py` ile yeniden üretilir.
+- Slaytlar §3'teki akışa göre hazırlanır; grafikler `results/figures/` klasöründe, sayılar
+  `docs/09` ve demo arayüzünün **Sonuçlar** sayfasında.
+- Canlı demo sunumu yapacak bilgisayarda bir kez denenir (`pip install -r requirements.txt`,
+  Streamlit ≥ 1.56); internet bağlantısı gerekmez.
 
 ## 5. Dikkat edilecek notlar
 
@@ -161,7 +186,8 @@ Malzemenin tamamı hazır: `docs/08_ana_deney_sonuclari.md` (sonuçlar ve grafik
 - **Ek baseline:** göreve ek olarak hunt-target'ın iki varyantı (dama deseni; batan gemi bilgisi)
   eklendi. Olasılıksal ajan **en güçlü** baseline ile kıyaslanırsa sonuç daha inandırıcı olur.
 - **Varsayımlar:** gemiler değebilir; gemi batınca hücreleri bildirilir; rakip rastgele yerleştirir
-  (`docs/02`). Sunumda bir cümleyle belirtilmesi önerilir.
+  (`docs/02`). Sunumda bir cümleyle belirtilmesi önerilir; son varsayımın bozulunca ne olduğunu zor
+  rakip deneyi gösteriyor (§2 madde 11).
 
 ## 6. GitHub deposu
 

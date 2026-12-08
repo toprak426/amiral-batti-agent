@@ -9,13 +9,12 @@ ateş eder. Rastgele ve hunt-target ajanlarıyla 6×6, 8×8 ve 10×10 tahtalarda
 Proje, Stanford CS221 Go ve Trip Planner örnek projelerinden esinlenmiştir. Makine öğrenmesi yoktur;
 ajan arama, kısıt tatmini ve olasılıksal çıkarımla karar verir.
 
-> **Durum:** görev planının 6.–11. haftaları tamamlandı: oyun ortamı, baseline ajanlar, CSP modeli ve
+> **Durum:** görev planının 6.–12. haftaları tamamlandı: oyun ortamı, baseline ajanlar, CSP modeli ve
 > geri izlemeli çözücü, **olasılıksal ajan** (tam sayım + düzgün Monte Carlo örnekleme), **oracle**,
-> iki ajanın yarıştığı maç modu, bütün ajanların 3 tahtada 1.000'er oyunluk **ana deneyi** ve
-> ajana karşı oynanabilen demo. Ana deneyden sonra Monte Carlo örnekleyicisi yenilendi, ajan DataGenetics'in
-> yöntemiyle aynı ortamda karşılaştırıldı ve deneyler yeniden çalıştırıldı ([docs/04 §7](docs/04_olasilik_yontemi.md)).
-> Sıradaki iş rapor ve demo videosu (12. hafta), ardından sunum (13.–14. hafta). Ayrıntı ve görev
-> eşlemesi: [docs/00_ilerleme_ozeti.md](docs/00_ilerleme_ozeti.md)
+> maç modu, bütün ajanların 3 tahtada 1.000'er oyunluk **ana deneyi**, **zor rakip** ek deneyi,
+> **final raporu** ([Markdown](docs/09_final_rapor.md) · [PDF](Amiral_Batti_Ajani_Final_Rapor.pdf)) ve
+> yeniden tasarlanan **demo arayüzü**. Sıradaki iş sunum (13.–14. hafta); demo sunumda canlı açılacak.
+> Ayrıntı ve görev eşlemesi: [docs/00_ilerleme_ozeti.md](docs/00_ilerleme_ozeti.md)
 
 ## Hızlı başlangıç
 
@@ -24,8 +23,8 @@ python -m venv .venv
 .venv\Scripts\activate                 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m pytest                       # 191 test (~2–3 dk)
-streamlit run app/streamlit_app.py     # demo: canlı oyun, ajana karşı oyna, iki ajan yarışı
+python -m pytest                       # 209 test (~2–3 dk)
+streamlit run app/streamlit_app.py     # demo: canlı oyun, ajana karşı, ajan yarışı, kayıt izleme, sonuçlar
 ```
 
 Komut satırı:
@@ -49,9 +48,12 @@ python experiments/compare_exact_vs_sampling.py  # 6x6'da Monte Carlo ile tam sa
 python experiments/compare_samplers.py         # Monte Carlo örnekleyicisi: eski ve yeni yöntem
 python experiments/datagenetics_comparison.py  # DataGenetics olasılık yoğunluğu ile aynı ortamda
 python experiments/search_rule_trials.py       # açgözlü kurala denenen iyileştirmeler (benimsenmedi)
+python experiments/adversarial_experiment.py   # ek deney: zor rakip -> results/adversarial_*
+python experiments/plot_game_walkthrough.py    # bir oyun adım adım -> results/game_walkthrough.md
 python experiments/solver_timing.py            # çözücünün tahta boyutuna göre süresi
 python experiments/run_baselines.py            # baseline'lar (6.–8. hafta)
 python experiments/count_layouts.py            # tutarlı yerleşim sayıları
+python tools/build_report.py                   # final raporunun PDF'i (pandoc + Chromium gerekir)
 ```
 
 ## Sonuçlar
@@ -72,8 +74,12 @@ Ana deney: oyunu bitirmek için ortalama atış (1.000 oyun, bütün ajanlar ayn
 - DataGenetics'in olasılık yoğunluğu yöntemi (gemiler ayrı sayılır) aynı tahtalarda oynatıldığında atış
   sayısı ajanımızla neredeyse aynı: 10×10'da 44,87'ye karşı 44,92, yalnızca 8×8'de ajanımız 0,3 atış
   iyi. Ajanımızın farkı olasılıkların doğruluğunda ([docs/04 §7](docs/04_olasilik_yontemi.md)).
+- **Zor rakip** (gemiler ajanın boş tahtada en az olası bulduğu kenar hücrelerine yerleştirilir): ajanın
+  "her yerleşim eşit olası" varsayımı bozulunca olasılıksal ajan ~4,5 atış kötüleşiyor, baseline
+  etkilenmiyor. Ajanın en güçlü baseline'a üstünlüğü 10×10'da 8,7'den 3,8 atışa iniyor, 6×6'da tersine
+  dönüyor ([results/adversarial_summary.md](results/adversarial_summary.md), final raporu §8.4).
 
-Ayrıntı: [docs/08_ana_deney_sonuclari.md](docs/08_ana_deney_sonuclari.md) ·
+Ayrıntı: [final raporu](docs/09_final_rapor.md) · [docs/08_ana_deney_sonuclari.md](docs/08_ana_deney_sonuclari.md) ·
 tablolar: [results/main_summary.md](results/main_summary.md)
 
 ![Ortalama atış](results/figures/ana_ortalama_atis.png)
@@ -92,7 +98,11 @@ amiral_batti/        Python paketi (yalnızca standart kütüphane)
   experiment.py      deney altyapısı (paralel), metrikler
   cli.py             python -m amiral_batti ...
 app/                 Streamlit demo arayüzü
+  streamlit_app.py   giriş noktası: tema, yan menü, sayfa gezintisi
+  ui/                tema, SVG tahta çizici, ortak bileşenler, oturum durumu
+  views/             sayfalar: canlı oyun, ajana karşı, ajan yarışı, kayıt izleme, sonuçlar, hakkında
 experiments/         deney ve grafik betikleri
+tools/               final raporunun PDF'ini derleyen betik ve stil dosyası
 results/             deney çıktıları, grafikler, örnek oyun kayıtları
 tests/               pytest testleri
 docs/                proje belgeleri
@@ -108,9 +118,10 @@ docs/                proje belgeleri
 | [03 CSP modeli](docs/03_csp_modeli.md) | Kısıtlar, model, örnek, geri izlemeli çözücü |
 | [04 Olasılık yöntemi](docs/04_olasilik_yontemi.md) | Olasılık tanımı, Monte Carlo, elle hesaplanan örnekler, olasılıksal ajan |
 | [05 Değerlendirme](docs/05_degerlendirme_metrikleri.md) | Deney protokolü ve metrikler |
-| [06 Rapor taslağı](docs/06_rapor_taslagi.md) | Problem tanımı, ilgili çalışmalar, baseline sonuçları, olasılıksal ajan |
+| [06 Rapor taslağı](docs/06_rapor_taslagi.md) | 9. hafta taslağı (final sürümü: 09) |
 | [07 Mimari ve kullanım](docs/07_mimari_ve_kullanim.md) | Modüller, ajan arayüzü, kayıt formatı, demo |
-| [08 Ana deney sonuçları](docs/08_ana_deney_sonuclari.md) | 6 ajan x 3 tahta x 1.000 oyun, oracle'a uzaklık, kazanma oranları, zor tahtalar |
+| [08 Ana deney sonuçları](docs/08_ana_deney_sonuclari.md) | 6 ajan x 3 tahta x 1.000 oyun, oracle'a uzaklık, kazanma oranları, zor tahtalar, zor rakip |
+| [09 Final raporu](docs/09_final_rapor.md) | Yöntem, adım adım oyun, sonuçlar, hata analizi, etik, ekler ([PDF](Amiral_Batti_Ajani_Final_Rapor.pdf)) |
 
 ## Sunum ve öneri belgeleri
 
@@ -119,6 +130,7 @@ docs/                proje belgeleri
 | [Amiral_Batti_Ajani_Proje_Onerisi.pdf](Amiral_Batti_Ajani_Proje_Onerisi.pdf) | Proje önerisi |
 | [Amiral_Batti_Agenti_Tek_Sayfa.pdf](Amiral_Batti_Agenti_Tek_Sayfa.pdf) | Tek sayfalık özet |
 | [Amiral_Batti_Ajani_Ara_Sunum_v2.pdf](Amiral_Batti_Ajani_Ara_Sunum_v2.pdf) | Ara sunum |
+| [Amiral_Batti_Ajani_Final_Rapor.pdf](Amiral_Batti_Ajani_Final_Rapor.pdf) | Final raporu (`python tools/build_report.py` ile `docs/09_final_rapor.md`'den) |
 
 ## Kaynaklar
 

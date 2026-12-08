@@ -16,7 +16,7 @@
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-python -m pytest                  # 191 test, ~2–3 dk
+python -m pytest                  # 209 test, ~2–3 dk
 ```
 
 ## 2. Modüller
@@ -141,15 +141,27 @@ python -m amiral_batti replay results/sample_games/10x10_hunt_target_plus_oyun00
 streamlit run app/streamlit_app.py
 ```
 
-Yan menüde tahta boyutu (6×6 / 8×8 / 10×10), ajan (rastgele, üç hunt-target sürümü, olasılıksal,
-oracle) ve tohumlar seçilir (11. hafta). Sekmeler:
+12. haftada arayüz yeniden tasarlandı: açık tema ve lacivert vurgu (`.streamlit/config.toml`), üstte
+sayfa gezinme çubuğu, tahtalar SVG olarak çizilir (yuvarlatılmış hücreler, koordinatlar, gemi gövdeleri,
+son atış ve en olası hücre çerçeveleri, hücre üstüne gelince olasılık ipucu). Streamlit ≥ 1.56 gerekir.
 
-| Sekme | Ne yapar | Hafta |
+**Yan menü (bütün sayfalar için ortak):** tahta (6×6 / 8×8 / 10×10), ajan (rastgele, üç hunt-target
+sürümü, olasılıksal, oracle, DataGenetics), **gemi yerleşimi** (düzgün ya da zor rakip), gizli gemileri
+göster, olasılık ısı haritası (küçük durumda tam sayım, büyük durumda 2.000 örnekli Monte Carlo; her
+ajanla), tohumlar ve "Yeni rastgele tahta".
+
+| Sayfa | Ne yapar | Hafta |
 |---|---|---|
-| **Canlı oyun** | Ajanı "1 atış / 10 atış / Sonuna kadar" ile adım adım oynatır; atışlar, isabetler ve batan gemiler renklerle görünür; "Gemileri göster" gizli gemileri açar; "Ajan modu" olasılıksal ajanın son kararda kullandığı yöntemi (tam sayım / Monte Carlo, yerleşim ya da örnek sayısı) gösterir; oyun bitince kayıt JSON olarak indirilir | 9, 11 |
-| **Olasılık ısı haritası** (yan menü) | Her bilinmeyen hücrenin gemi olasılığı ve en olası hücre; küçük durumda tam sayım, 8×8/10×10'da 2.000 örnekli Monte Carlo — artık **her ajanla** ve her tahtada | 10 |
-| **Ajana karşı oyna** | Siz ajanın gizli tahtasına düğmelerle ateş edersiniz, ajan sizin tahtanıza; önce bitiren kazanır. "Ajanın haritası" olasılıksal ajanın sizin tahtanız için hesapladığı olasılıkları gösterir | 10 |
-| **İki ajan yarışı** | Recep'in maç modu: iki ajan ayrı tahtalarda sırayla oynar; tur tur izlenir | 10 (Recep) |
-| **Kayıt izleme** | JSON kaydını kaydırıcıyla adım adım izler; istenirse o andaki olasılık haritası | 8, 11 |
+| **Canlı oyun** | Ajanı "1 atış / 10 atış / Sonuna kadar" ile ya da **Oynat** ile animasyonlu (yavaş / normal / hızlı) oynatır. Sağda atış, isabet, ıskalama, batan gemi kartları; **ajanın son kararı** (hücre, sonuç, yöntem: tam sayım / Monte Carlo, seçilen hücrenin olasılığı, kaç yerleşim ya da örneğe dayandığı); filo durumu; atış geçmişi. Oyun bitince ana deneydeki ortalamayla kıyaslanır ve kayıt JSON olarak indirilir | 9, 11, 12 |
+| **Ajana karşı** | Skor tablosu ve sıra göstergesi. Siz ajanın gizli tahtasındaki hücrelere tıklayarak ateş edersiniz, ajan da sizin tahtanıza; önce bitiren kazanır. "Ajanın düşüncesini göster" ajanın sizin tahtanız için son hesapladığı olasılıkları gösterir | 10, 12 |
+| **Ajan yarışı** | Maç modu (Recep): iki ajan ayrı tahtalarda sırayla oynar; 1 tur / 10 tur / sonuna kadar; batan gemi ilerleme çubukları ve ana deney ortalamaları | 10, 12 |
+| **Kayıt izleme** | `results/sample_games/` içinden seçilen ya da yüklenen JSON kaydını adım adım izler (başa / geri / ileri / sona, kaydırıcı); istenirse o andaki olasılık haritası | 8, 11, 12 |
+| **Sonuçlar** | Ana deneyin özeti: seçilen tahta için kartlar (ortalama, tasarruf, kapatılan fark, maç kazanma oranı), ortalama atış grafiği, tamamlanma eğrisi, ayrıntılı tablo, zor rakip tablosu ve rapor grafikleri | 12 |
+| **Hakkında** | Yöntemin dört adımı, tahtalar, ajanlar, semboller ve varsayımlar | 12 |
+
+Kod yapısı: `app/streamlit_app.py` (giriş: tema, yan menü, `st.navigation`), `app/ui/theme.py`
+(renkler ve CSS), `app/ui/board.py` (SVG tahta çizici, lejant), `app/ui/components.py` (kartlar, filo
+durumu, karar kartı), `app/ui/state.py` (yan menü, önbellekli ısı haritası ve deney özetleri),
+`app/views/*.py` (sayfalar). `tests/test_app.py` çiziciyi ve her sayfanın hatasız açıldığını sınar.
 
 Komut satırından maç: `python -m amiral_batti match --config 10x10 --a probabilistic --b hunt_target_plus --seed 3`

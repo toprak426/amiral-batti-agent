@@ -1,0 +1,170 @@
+/* Final raporunun PDF görünümü (tools/build_report.py). Açık tema, lacivert başlıklar. */
+@page {
+  size: A4;
+  margin: 18mm 17mm 20mm 17mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #6b7686;
+  }
+  @bottom-left {
+    content: "Amiral Battı: Olasılıksal Gemi Bulma Ajanı · Grup 2";
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8pt;
+    color: #98a2b0;
+  }
+}
+@page :first {
+  @bottom-center { content: none; }
+  @bottom-left { content: none; }
+}
+
+:root {
+  --navy: #0b2e59;
+  --navy-2: #1c4a80;
+  --ink: #17202c;
+  --muted: #5b6676;
+  --line: #d8dee7;
+  --soft: #f3f6fa;
+}
+
+html { font-size: 10pt; }
+body {
+  font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  line-height: 1.5;
+  margin: 0;
+  max-width: none;
+  padding: 0;
+  hyphens: auto;
+}
+
+/* Kapak */
+header#title-block-header {
+  border-left: 6px solid var(--navy);
+  padding: 4mm 0 4mm 6mm;
+  margin: 2mm 0 8mm 0;
+}
+header#title-block-header .title {
+  font-size: 22pt;
+  line-height: 1.15;
+  color: var(--navy);
+  margin: 0 0 2mm 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header#title-block-header .subtitle {
+  font-size: 12pt;
+  color: var(--navy-2);
+  margin: 0 0 4mm 0;
+  font-weight: 500;
+}
+header#title-block-header .author,
+header#title-block-header .date {
+  margin: 0;
+  font-size: 9.5pt;
+  color: var(--muted);
+}
+
+nav#TOC {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3mm 6mm 3mm 6mm;
+  margin: 0 0 6mm 0;
+  font-size: 9pt;
+  columns: 2;
+  column-gap: 8mm;
+}
+nav#TOC::before {
+  content: "İçindekiler";
+  display: block;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 1mm 0 2mm 0;
+  font-size: 10.5pt;
+}
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC ul ul { padding-left: 5mm; }
+nav#TOC li { margin: 0.6mm 0; }
+nav#TOC a { color: var(--ink); text-decoration: none; }
+
+h2 {
+  color: var(--navy);
+  font-size: 14pt;
+  margin: 8mm 0 3mm 0;
+  padding-bottom: 1.5mm;
+  border-bottom: 1.5px solid var(--navy);
+  break-after: avoid;
+}
+h3 {
+  color: var(--navy-2);
+  font-size: 11.5pt;
+  margin: 5mm 0 2mm 0;
+  break-after: avoid;
+}
+p { margin: 0 0 2.4mm 0; orphans: 3; widows: 3; text-align: left; }
+ul, ol { margin: 0 0 2.4mm 0; padding-left: 6mm; }
+li { margin: 0.6mm 0; }
+a { color: var(--navy-2); }
+hr { border: none; border-top: 1px solid var(--line); margin: 6mm 0; }
+
+code {
+  font-family: "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 8.6pt;
+  background: var(--soft);
+  padding: 0.2mm 1mm;
+  border-radius: 3px;
+}
+pre {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2.5mm 4mm;
+  font-size: 7.8pt;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 2mm 0 4mm 0;
+  font-size: 8.6pt;
+  break-inside: avoid;
+}
+thead th {
+  background: var(--navy);
+  color: white;
+  font-weight: 600;
+  text-align: left;
+  padding: 1.6mm 2mm;
+  border: none;
+}
+tbody td {
+  padding: 1.3mm 2mm;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tbody tr:nth-child(even) td { background: #f8fafc; }
+td[style*="right"], th[style*="right"] { font-variant-numeric: tabular-nums; }
+
+figure {
+  margin: 3mm 0 5mm 0;
+  break-inside: avoid;
+  text-align: center;
+}
+figure img { max-width: 100%; max-height: 120mm; }
+figcaption {
+  font-size: 8.6pt;
+  color: var(--muted);
+  margin-top: 1.5mm;
+  text-align: left;
+}
+img { max-width: 100%; }
+
+strong { color: #0d1a2b; }

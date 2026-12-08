@@ -2,6 +2,9 @@
 
 *Yapay Zekâ dersi · Grup 2 · Emir Mutlu, Toprak Gürsoy, Furkan Aydın, Recep Eray Genç, Bertuğ Has*
 
+> **Final sürümü: [`docs/09_final_rapor.md`](09_final_rapor.md)** (PDF: `Amiral_Batti_Ajani_Final_Rapor.pdf`).
+> Bu dosya 9. hafta taslağı olarak geçmiş için tutulmaktadır.
+>
 > Sorumlu: **Bertuğ Has** (8. hafta: problem tanımı ve ilgili çalışmalar bölümleri, baseline grafikleri).
 > Bu taslak final raporun ilk bölümleridir. Olasılıksal ajanın yöntemi ve 6×6 sonuçları §4'tedir.
 > Monte Carlo, oracle ve üç tahtadaki 1.000'er oyunluk ana deney: `docs/08_ana_deney_sonuclari.md`.
