@@ -70,16 +70,64 @@ def sequential_placements(size: int, ship_lengths, rng: random.Random) -> list[P
     return chosen
 
 
-PLACEMENT_METHODS = {"uniform": random_placements, "sequential": sequential_placements}
-"""Tahta üretim yöntemleri: ``uniform`` (projenin yöntemi) ve ``sequential`` (yalnızca karşılaştırma)."""
+ADVERSARIAL_CANDIDATES = 100
+"""Zor rakibin her tahta için değerlendirdiği düzgün aday yerleşim sayısı."""
+
+
+def empty_board_probabilities(size: int, ship_lengths) -> list[list[float]]:
+    """Olasılıksal ajanın boş tahta haritası (her hücrenin gemi olasılığı).
+
+    6x6'da tam sayım, 8x8 ve 10x10'da 50.000 örnekli Monte Carlo; ajanın sabit tohumlu önbelleğinden
+    gelir, bu yüzden her çağrıda ve her işlemde aynıdır.
+    """
+    from .agents.probabilistic import ProbabilisticAgent   # döngüsel içeri aktarmayı önler
+    from .observation import Observation
+
+    _, pmap = ProbabilisticAgent().compute_map(Observation(size, tuple(ship_lengths)))
+    return pmap.grid()
+
+
+def placement_score(placements, grid: list[list[float]]) -> float:
+    """Gemi hücrelerinin boş tahta olasılıkları toplamı (düşük = ajan bu hücreleri geç arar)."""
+    return sum(grid[r][c] for p in placements for (r, c) in p.cells)
+
+
+def adversarial_placements(size: int, ship_lengths, rng: random.Random,
+                           candidates: int = ADVERSARIAL_CANDIDATES) -> list[Placement]:
+    """Olasılıksal ajanın zor bulacağı bir filo yerleşimi döndürür ("zor rakip", ek deney).
+
+    ``candidates`` adet düzgün rastgele yerleşim çekilir ve gemi hücrelerinin boş tahta olasılıkları
+    toplamı **en düşük** olan seçilir. Rakip ajanın önselini (her geçerli yerleşim eşit olası) bilir ve
+    gemilerini ajanın en son bakacağı hücrelere, yani kenarlara ve köşelere kaydırır. Tahta yine
+    kurallara uygundur ama artık düzgün dağılımlı değildir: ajanın varsayımı bilerek bozulur.
+    """
+    grid = empty_board_probabilities(size, ship_lengths)
+    best, best_score = None, float("inf")
+    for _ in range(candidates):
+        placements = random_placements(size, ship_lengths, rng)
+        score = placement_score(placements, grid)
+        if score < best_score:
+            best, best_score = placements, score
+    return best
+
+
+PLACEMENT_METHODS = {"uniform": random_placements, "sequential": sequential_placements,
+                     "adversarial": adversarial_placements}
+"""Tahta üretim yöntemleri: ``uniform`` (projenin yöntemi), ``sequential`` (yalnızca DataGenetics
+karşılaştırması) ve ``adversarial`` (zor rakip ek deneyi)."""
+
+PLACEMENT_LABELS = {"uniform": "düzgün", "sequential": "sıralı", "adversarial": "zor rakip"}
 
 
 def generate_board(config: GameConfig, seed: int | str | None = None,
-                   rng: random.Random | None = None) -> Board:
-    """Tek bir rastgele tahta üretir. ``seed`` ya da ``rng`` verilebilir."""
+                   rng: random.Random | None = None, placement: str = "uniform") -> Board:
+    """Tek bir rastgele tahta üretir. ``seed`` ya da ``rng`` verilebilir.
+
+    ``placement``: ``PLACEMENT_METHODS`` anahtarı (varsayılan düzgün üretim).
+    """
     if rng is None:
         rng = random.Random(seed)
-    return Board(config.size, random_placements(config.size, config.ship_lengths, rng))
+    return Board(config.size, PLACEMENT_METHODS[placement](config.size, config.ship_lengths, rng))
 
 
 def generate_boards(config: GameConfig, count: int, base_seed: int = DEFAULT_BASE_SEED,
